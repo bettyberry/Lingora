@@ -1,0 +1,126 @@
+import { NextResponse } from "next/server";
+import {
+  getProfileAndPreferences,
+  getRecentConversations,
+  getScenarioBySlug,
+} from "@/lib/data/queries";
+import { getAiProviderConfig } from "@/lib/env";
+import { checkRateLimit } from "@/lib/security/rate-limit";
+import { getAuthenticatedContext } from "@/lib/supabase/server";
+import { createConversationSchema } from "@/lib/validation/schemas";
+
+export async function GET() {
+  const auth = await getAuthenticatedContext();
+  if (!auth) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const conversations = await getRecentConversations(auth.supabase, auth.user.id, 30);
+  return NextResponse.json({ conversations });
+}
+
+export async function POST(request: Request) {
+  try {
+    const auth = await getAuthenticatedContext();
+    if (!auth) {
+      return NextResponse.json({ error: "Please sign in first." }, { status: 401 });
+    }
+
+    const rate = checkRateLimit(`conv:create:${auth.user.id}`, 20, 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Too many conversations started recently. Please wait a moment." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+      );
+    }
+
+    const body = await request.json();
+    const parsed = createConversationSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message ?? "Invalid scenario selection." },
+        { status: 400 }
+      );
+    }
+
+    const scenario = await getScenarioBySlug(auth.supabase, parsed.data.scenarioSlug);
+    if (!scenario) {
+      return NextResponse.json({ error: "Scenario not found." }, { status: 404 });
+    }
+
+    const { profile, preferences } = await getProfileAndPreferences(
+      auth.supabase,
+      auth.user.id
+    );
+
+    if (!profile) {
+      await auth.supabase
+        .from("profiles")
+        .upsert({ id: auth.user.id }, { onConflict: "id" });
+    }
+
+    const difficultyLevel =
+      parsed.data.difficultyLevel ??
+      preferences?.proficiencyLevel ??
+      scenario.recommendedLevel;
+
+    const explanationLanguageCode =
+      parsed.data.explanationLanguageCode ??
+      preferences?.explanationLanguageCode ??
+      "en";
+
+    const aiConfig = getAiProviderConfig();
+    const isUuidScenario = /^[0-9a-f-]{36}$/i.test(scenario.id);
+    const isUuidPersona = Boolean(scenario.personaId && /^[0-9a-f-]{36}$/i.test(scenario.personaId));
+
+    const { data: conversation, error: convErr } = await auth.supabase
+      .from("conversations")
+      .insert({
+        user_id: auth.user.id,
+        scenario_id: isUuidScenario ? scenario.id : null,
+        persona_id: isUuidPersona ? scenario.personaId : null,
+        target_language_code: scenario.targetLanguageCode,
+        explanation_language_code: explanationLanguageCode,
+        difficulty_level: difficultyLevel,
+        title: scenario.title,
+        status: "active",
+        ai_provider_used: aiConfig.provider,
+        message_count: 1,
+      })
+      .select("id")
+      .single();
+
+    if (convErr || !conversation) {
+      return NextResponse.json(
+        { error: "Unable to start a new conversation right now." },
+        { status: 500 }
+      );
+    }
+
+    const learnerGreeting = profile?.preferredName
+      ? `${scenario.openingPrompt}`
+      : scenario.openingPrompt;
+
+    const { error: msgErr } = await auth.supabase.from("messages").insert({
+      conversation_id: conversation.id,
+      user_id: auth.user.id,
+      role: "assistant",
+      content: learnerGreeting,
+      modality: "text",
+    });
+
+    if (msgErr) {
+      return NextResponse.json(
+        { error: "Conversation created, but opening prompt failed." },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ conversationId: conversation.id }, { status: 201 });
+  } catch {
+    return NextResponse.json(
+      { error: "Unexpected error starting conversation." },
+      { status: 500 }
+    );
+  }
+}

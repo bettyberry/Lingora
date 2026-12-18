@@ -1,0 +1,193 @@
+"use client";
+
+import {
+  BookOpen,
+  Flame,
+  Home,
+  LineChart,
+  LogOut,
+  Menu,
+  MessageCircle,
+  Settings,
+  X,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { BrandMark } from "@/components/ui/brand-mark";
+import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+
+interface AppShellProps {
+  preferredName?: string | null;
+  aiProviderLabel: string;
+  children: React.ReactNode;
+}
+
+const NAV_ITEMS = [
+  { href: "/dashboard", label: "Home", icon: Home },
+  { href: "/practice", label: "Practice", icon: MessageCircle },
+  { href: "/vocabulary", label: "Vocabulary", icon: BookOpen },
+  { href: "/history", label: "Progress", icon: LineChart },
+  { href: "/settings", label: "Settings", icon: Settings },
+];
+
+export function AppShell({
+  preferredName,
+  aiProviderLabel,
+  children,
+}: AppShellProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      const supabase = createBrowserSupabaseClient();
+      await supabase.auth.signOut();
+      router.push("/");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  const initials = (preferredName?.trim()?.[0] ?? "L").toUpperCase();
+
+  return (
+    <div className="min-h-screen bg-[#F6F4FF] text-[#1E1740] md:flex">
+      {/* Deep Royal Violet Left Sidebar matching reference */}
+      <aside className="relative hidden w-60 shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-b from-[#4527A0] via-[#3B2190] to-[#2D1773] px-4 py-6 text-white md:flex">
+        <div className="space-y-8">
+          <div className="px-2">
+            <BrandMark href="/dashboard" tone="light" />
+          </div>
+
+          <nav aria-label="Primary workspace navigation" className="space-y-1.5">
+            {NAV_ITEMS.map((item) => {
+              const active =
+                pathname === item.href ||
+                (item.href !== "/dashboard" && pathname.startsWith(item.href));
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-all ${
+                    active
+                      ? "-mr-4 rounded-l-2xl bg-[#F6F4FF] text-[#3B2190] shadow-xs"
+                      : "rounded-2xl text-[#DFD8FC] hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="space-y-3">
+          <div className="rounded-2xl border border-white/10 bg-white/10 px-3.5 py-3.5 text-center backdrop-blur-xs">
+            <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#FFB020]/20 text-[#FFB020]">
+              <Flame className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <p className="mt-2 inline-block rounded-full bg-[#FFB020] px-3 py-0.5 text-[11px] font-bold text-[#1E1740]">
+              Keep going!
+            </p>
+            <p className="mt-1.5 text-[10px] text-[#DFD8FC]">{aiProviderLabel}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSignOut}
+            disabled={signingOut}
+            className="flex w-full cursor-pointer items-center gap-2.5 rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#DFD8FC] transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            {signingOut ? "Signing out..." : "Sign out"}
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Canvas */}
+      <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
+        {/* Mobile Top Header */}
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E8E2FA] bg-[#F6F4FF]/95 px-4 py-3 backdrop-blur-xs md:hidden">
+          <BrandMark href="/dashboard" size="sm" />
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#6B4CE6] text-xs font-semibold text-white">
+              {initials}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileOpen((open) => !open)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#DCD4F4] bg-white text-[#432C9E] cursor-pointer"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+        </header>
+
+        {mobileOpen ? (
+          <nav
+            aria-label="Mobile drawer"
+            className="border-b border-[#E8E2FA] bg-white px-4 py-3 md:hidden"
+          >
+            <div className="flex flex-col gap-1">
+              <Link
+                href="/settings"
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-[#432C9E] hover:bg-[#F6F4FF]"
+              >
+                <Settings className="h-4 w-4" aria-hidden="true" />
+                Privacy &amp; Settings
+              </Link>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#432C9E] hover:bg-[#F6F4FF] cursor-pointer"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                {signingOut ? "Signing out..." : "Sign out"}
+              </button>
+            </div>
+          </nav>
+        ) : null}
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-8 sm:py-7">
+          {children}
+        </main>
+      </div>
+
+      {/* Mobile Bottom Navigation */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#E8E2FA] bg-white px-2 py-1.5 md:hidden"
+      >
+        {NAV_ITEMS.slice(0, 4).map((item) => {
+          const active =
+            pathname === item.href ||
+            (item.href !== "/dashboard" && pathname.startsWith(item.href));
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold ${
+                active ? "bg-[#EFEBF9] text-[#6B4CE6]" : "text-[#5C567A]"
+              }`}
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

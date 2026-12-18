@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-lavender-bg: #F6F4FF;
+  --color-lavender-soft: #EFEBF9;
+  --color-violet-primary: #6B4CE6;
+  --color-violet-hover: #5A3BD4;
+  --color-violet-deep: #432C9E;
+  --color-ink: #1E1740;
+  --color-ink-muted: #5C567A;
+  --color-amber-warm: #FFB020;
+
+  --font-serif: var(--font-plus-jakarta), var(--font-inter), "Noto Sans Ethiopic", system-ui, sans-serif;
+  --font-heading: var(--font-plus-jakarta), var(--font-inter), "Noto Sans Ethiopic", system-ui, sans-serif;
+  --font-sans: var(--font-inter), "Noto Sans Ethiopic", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #F6F4FF;
+    color: #1E1740;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F6F4FF;
+    color: #1E1740;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    color: #1E1740;
+    letter-spacing: -0.02em;
+  }
+
+  .font-editorial {
+    font-family: var(--font-heading);
+    letter-spacing: -0.025em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #6B4CE6;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: #DDD4FC;
+    color: #1E1740;
+  }
+}

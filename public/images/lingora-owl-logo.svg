@@ -1,0 +1,178 @@
+<svg viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="headPurple" x1="128" y1="30" x2="128" y2="232" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B42F6" />
+      <stop offset="48%" stop-color="#6F28EC" />
+      <stop offset="100%" stop-color="#5314C8" />
+    </linearGradient>
+    <linearGradient id="tuftLeft" x1="34" y1="28" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A56FA" />
+      <stop offset="55%" stop-color="#7630EE" />
+      <stop offset="100%" stop-color="#5B1BD6" />
+    </linearGradient>
+    <linearGradient id="tuftRight" x1="222" y1="28" x2="160" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A56FA" />
+      <stop offset="55%" stop-color="#7630EE" />
+      <stop offset="100%" stop-color="#5B1BD6" />
+    </linearGradient>
+    <radialGradient id="faceDiscGrad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(128 136) rotate(90) scale(82 90)">
+      <stop offset="68%" stop-color="#FFFFFF" />
+      <stop offset="92%" stop-color="#EFE9FD" />
+      <stop offset="100%" stop-color="#D7C6FA" />
+    </radialGradient>
+    <radialGradient id="chinGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(128 206) rotate(90) scale(24 54)">
+      <stop offset="0%" stop-color="#EFE4FF" stop-opacity="0.95" />
+      <stop offset="62%" stop-color="#AE83FC" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#6520E0" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="irisGrad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 4) rotate(90) scale(22 22)">
+      <stop offset="0%" stop-color="#5B1AC4" />
+      <stop offset="55%" stop-color="#270958" />
+      <stop offset="100%" stop-color="#140433" />
+    </radialGradient>
+    <linearGradient id="beakTopGrad" x1="128" y1="145" x2="128" y2="171" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE054" />
+      <stop offset="55%" stop-color="#FFB61D" />
+      <stop offset="100%" stop-color="#F2890A" />
+    </linearGradient>
+    <linearGradient id="beakRimGrad" x1="128" y1="163" x2="128" y2="194" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFB41A" />
+      <stop offset="100%" stop-color="#EB7A06" />
+    </linearGradient>
+    <linearGradient id="tongueGrad" x1="128" y1="173" x2="128" y2="189" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7F60" />
+      <stop offset="100%" stop-color="#E34B35" />
+    </linearGradient>
+  </defs>
+
+  <!-- Darker side temple feathers behind cheeks -->
+  <path d="M40 94C25 112 24 144 37 166L54 156L54 98Z" fill="#5D1CD6" stroke="#4510AD" stroke-width="2.5" stroke-linejoin="round" />
+  <path d="M216 94C231 112 232 144 219 166L202 156L202 98Z" fill="#5D1CD6" stroke="#4510AD" stroke-width="2.5" stroke-linejoin="round" />
+
+  <!-- Lower side cheek feather puffs -->
+  <path
+    d="M38 148C22 150 18 164 29 172C26 180 34 191 49 189C56 188 60 180 58 171Z"
+    fill="#702AEB"
+    stroke="#4712B2"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M218 148C234 150 238 164 227 172C230 180 222 191 207 189C200 188 196 180 198 171Z"
+    fill="#702AEB"
+    stroke="#4712B2"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+
+  <!-- Main rounded head -->
+  <path
+    d="M128 48C72 48 36 86 36 142C36 198 73 231 128 231C183 231 220 198 220 142C220 86 184 48 128 48Z"
+    fill="url(#headPurple)"
+    stroke="#4510AD"
+    stroke-width="3"
+  />
+
+  <!-- Swept-up Left Ear Tuft -->
+  <path
+    d="M104 68C84 48 56 32 41 28C34 26 31 33 35 42C38 49 43 55 47 58C35 58 29 63 32 71C36 81 47 89 58 92C68 95 82 88 104 68Z"
+    fill="url(#tuftLeft)"
+    stroke="#4510AD"
+    stroke-width="2.8"
+    stroke-linejoin="round"
+  />
+  <path d="M40 34C56 41 72 52 86 64" stroke="#B687FD" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.65" />
+
+  <!-- Swept-up Right Ear Tuft -->
+  <path
+    d="M152 68C172 48 200 32 215 28C222 26 225 33 221 42C218 49 213 55 209 58C221 58 227 63 224 71C220 81 209 89 198 92C188 95 174 88 152 68Z"
+    fill="url(#tuftRight)"
+    stroke="#4510AD"
+    stroke-width="2.8"
+    stroke-linejoin="round"
+  />
+  <path d="M216 34C200 41 184 52 170 64" stroke="#B687FD" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.65" />
+
+  <!-- Subtle brow V contour above heart face -->
+  <path d="M100 66C112 72 122 82 128 91C134 82 144 72 156 66" stroke="#5317C4" stroke-width="2.8" stroke-linecap="round" stroke-opacity="0.55" />
+
+  <!-- Soft lavender chin highlight -->
+  <ellipse cx="128" cy="206" rx="52" ry="22" fill="url(#chinGlow)" />
+
+  <!-- White heart-shaped facial disc -->
+  <path
+    d="M128 106C114 78 65 76 49 114C37 144 55 186 98 194C113 197 123 192 128 186C133 192 143 197 158 194C201 186 219 144 207 114C191 76 142 78 128 106Z"
+    fill="url(#faceDiscGrad)"
+    stroke="#6120DF"
+    stroke-width="2.2"
+    stroke-linejoin="round"
+  />
+
+  <!-- Left Eye -->
+  <g>
+    <circle cx="88" cy="142" r="28.5" fill="#FFFFFF" stroke="#ECE6FC" stroke-width="1.5" />
+    <!-- Dark upper eyelid lash arch -->
+    <path
+      d="M60 138C63 117 77 109 92 110C106 111 115 121 116 135"
+      stroke="#1C0A3E"
+      stroke-width="5.5"
+      stroke-linecap="round"
+    />
+    <!-- Iris & pupil -->
+    <circle cx="92" cy="142" r="20.5" fill="url(#irisGrad)" />
+    <circle cx="92" cy="142" r="12.5" fill="#11042B" />
+    <!-- Specular catchlights -->
+    <circle cx="83.5" cy="133" r="6.8" fill="#FFFFFF" />
+    <circle cx="100" cy="150" r="2.2" fill="#FFFFFF" fill-opacity="0.7" />
+  </g>
+
+  <!-- Right Eye -->
+  <g>
+    <circle cx="168" cy="142" r="28.5" fill="#FFFFFF" stroke="#ECE6FC" stroke-width="1.5" />
+    <!-- Dark upper eyelid lash arch -->
+    <path
+      d="M140 135C141 121 150 111 164 110C179 109 193 117 196 138"
+      stroke="#1C0A3E"
+      stroke-width="5.5"
+      stroke-linecap="round"
+    />
+    <!-- Iris & pupil -->
+    <circle cx="164" cy="142" r="20.5" fill="url(#irisGrad)" />
+    <circle cx="164" cy="142" r="12.5" fill="#11042B" />
+    <!-- Specular catchlights -->
+    <circle cx="155.5" cy="133" r="6.8" fill="#FFFFFF" />
+    <circle cx="172" cy="150" r="2.2" fill="#FFFFFF" fill-opacity="0.7" />
+  </g>
+
+  <!-- Open Smiling Beak -->
+  <g>
+    <!-- Lower beak rim -->
+    <path
+      d="M111 164C111 174 121 193 128 194C135 193 145 174 145 164Z"
+      fill="url(#beakRimGrad)"
+      stroke="#D46B04"
+      stroke-width="1.8"
+      stroke-linejoin="round"
+    />
+    <!-- Open mouth interior -->
+    <path
+      d="M115 165C116 175 123 188 128 189C133 188 140 175 141 165Z"
+      fill="#761B0D"
+    />
+    <!-- Tongue -->
+    <path
+      d="M119 175C122 184 125 188 128 188C131 188 134 184 137 175C133 172 123 172 119 175Z"
+      fill="url(#tongueGrad)"
+    />
+    <!-- Upper beak -->
+    <path
+      d="M128 145C118 145 109 154 109 163C109 168 113 170 118 168C123 166 126 164 128 164C130 164 133 166 138 168C143 170 147 168 147 163C147 154 138 145 128 145Z"
+      fill="url(#beakTopGrad)"
+      stroke="#D46B04"
+      stroke-width="1.8"
+      stroke-linejoin="round"
+    />
+    <!-- Upper beak specular sheen -->
+    <ellipse cx="128" cy="151" rx="5.5" ry="2.2" fill="#FFF2A6" fill-opacity="0.7" />
+  </g>
+</svg>
