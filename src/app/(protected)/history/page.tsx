@@ -310,7 +310,6 @@ export default async function HistoryPage() {
       {/* Personalized Learning Recommendations */}
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-lg font-bold text-[#1E1740]">
-          <Sparkles className="h-4 w-4 text-[#653AE4]" aria-hidden="true" />
           Recommended next steps
         </h2>
         <div className="grid gap-4 md:grid-cols-3">

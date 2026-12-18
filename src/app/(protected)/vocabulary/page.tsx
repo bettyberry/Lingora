@@ -2,54 +2,89 @@ import { redirect } from "next/navigation";
 import { VocabularyManager } from "@/components/vocabulary/vocabulary-manager";
 import {
   getPreviewProfileAndPreferences,
+  getPreviewProgressSummary,
   getPreviewVocabularyEntries,
 } from "@/lib/data/preview-data";
 import {
   getProfileAndPreferences,
+  getProgressSummary,
   getUserVocabularyEntries,
 } from "@/lib/data/queries";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getAuthenticatedContext } from "@/lib/supabase/server";
+import type { DailyProgress } from "@/types/domain";
+
+function computeStreakDays(dailyProgress: DailyProgress[]): number {
+  if (dailyProgress.length === 0) return 0;
+  const activeDates = new Set(
+    dailyProgress
+      .filter(
+        (item) =>
+          item.practiceSeconds > 0 ||
+          item.sessionsCompleted > 0 ||
+          item.messagesSent > 0 ||
+          item.wordsSaved > 0 ||
+          item.wordsLearned > 0
+      )
+      .map((item) => item.practiceDate)
+  );
+
+  let streak = 0;
+  const cursor = new Date();
+  for (let i = 0; i < 30; i += 1) {
+    const isoDate = cursor.toISOString().slice(0, 10);
+    if (activeDates.has(isoDate)) {
+      streak += 1;
+      cursor.setUTCDate(cursor.getUTCDate() - 1);
+    } else if (i === 0) {
+      cursor.setUTCDate(cursor.getUTCDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
 
 export default async function VocabularyPage() {
-  let preferences = getPreviewProfileAndPreferences().preferences;
+  const preview = getPreviewProfileAndPreferences();
+  let profile = preview.profile;
+  let preferences = preview.preferences;
   let entries = getPreviewVocabularyEntries();
+  let progress = getPreviewProgressSummary();
+  const previewMode = !isSupabaseConfigured();
 
-  if (isSupabaseConfigured()) {
+  if (!previewMode) {
     const auth = await getAuthenticatedContext();
     if (!auth) {
       redirect("/auth/sign-in");
     }
 
-    const [{ preferences: dbPrefs }, dbEntries] = await Promise.all([
-      getProfileAndPreferences(auth.supabase, auth.user.id),
-      getUserVocabularyEntries(auth.supabase, auth.user.id),
-    ]);
-    if (dbPrefs) {
-      preferences = dbPrefs;
-    }
+    const [{ profile: dbProfile, preferences: dbPrefs }, dbEntries, dbProgress] =
+      await Promise.all([
+        getProfileAndPreferences(auth.supabase, auth.user.id),
+        getUserVocabularyEntries(auth.supabase, auth.user.id),
+        getProgressSummary(auth.supabase, auth.user.id),
+      ]);
+    if (dbProfile) profile = dbProfile;
+    if (dbPrefs) preferences = dbPrefs;
     entries = dbEntries;
+    progress = dbProgress;
   }
 
-  const previewMode = !isSupabaseConfigured();
+  const streakDays = computeStreakDays(progress.recentDailyProgress);
+  const xpPoints =
+    progress.completedSessions * 50 +
+    progress.totalPracticeMinutes * 10 +
+    progress.vocabularyLearnedCount * 15;
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#1E1740] sm:text-3xl">
-          Your vocabulary notebook
-        </h1>
-        <p className="mt-1.5 max-w-2xl text-sm text-[#5C567A]">
-          Save words and natural expressions from your conversations, review
-          definitions with examples, and mark phrases as learned at your own pace.
-        </p>
-      </div>
-
-      <VocabularyManager
-        initialEntries={entries}
-        explanationLanguageCode={preferences?.explanationLanguageCode ?? "en"}
-        previewMode={previewMode}
-      />
-    </div>
+    <VocabularyManager
+      initialEntries={entries}
+      explanationLanguageCode={preferences?.explanationLanguageCode ?? "en"}
+      displayName={profile?.preferredName ?? "Alex"}
+      streakDays={streakDays}
+      xpPoints={xpPoints}
+      previewMode={previewMode}
+    />
   );
 }
