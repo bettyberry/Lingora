@@ -47,14 +47,31 @@ function mapPreferences(row: Record<string, unknown>): LearningPreferences {
 }
 
 function mapPersona(row: Record<string, unknown>): AiPersona {
+  const slug = String(row.slug ?? "");
+  const fallback = DEFAULT_PERSONAS.find((p) => p.slug === slug);
+  const name = String(row.name ?? fallback?.name ?? "Selam");
+  const inferredGender: "girl" | "boy" =
+    fallback?.gender ??
+    (name.toLowerCase().includes("daniel") || name.toLowerCase().includes("noah")
+      ? "boy"
+      : "girl");
+
   return {
     id: String(row.id),
-    slug: String(row.slug),
-    name: String(row.name),
-    roleTitle: String(row.role_title),
-    tone: String(row.tone),
-    bio: String(row.bio),
-    systemPromptTemplate: String(row.system_prompt_template),
+    slug,
+    name,
+    gender: inferredGender,
+    avatarUrl:
+      fallback?.avatarUrl ??
+      (inferredGender === "boy"
+        ? "/images/avatars/daniel.svg"
+        : "/images/avatars/selam.svg"),
+    roleTitle: String(row.role_title ?? fallback?.roleTitle ?? ""),
+    tone: String(row.tone ?? fallback?.tone ?? ""),
+    bio: String(row.bio ?? fallback?.bio ?? ""),
+    systemPromptTemplate: String(
+      row.system_prompt_template ?? fallback?.systemPromptTemplate ?? ""
+    ),
   };
 }
 

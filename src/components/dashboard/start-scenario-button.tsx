@@ -11,6 +11,7 @@ interface StartScenarioButtonProps {
   variant?: "primary" | "secondary" | "outline";
   size?: "sm" | "md" | "lg";
   iconOnly?: boolean;
+  previewMode?: boolean;
   className?: string;
 }
 
@@ -20,6 +21,7 @@ export function StartScenarioButton({
   variant = "primary",
   size = "md",
   iconOnly = false,
+  previewMode = false,
   className = "",
 }: StartScenarioButtonProps) {
   const router = useRouter();
@@ -27,6 +29,11 @@ export function StartScenarioButton({
   const [error, setError] = useState<string | null>(null);
 
   async function handleStart() {
+    if (previewMode) {
+      router.push(`/practice/preview-${scenarioSlug}`);
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {

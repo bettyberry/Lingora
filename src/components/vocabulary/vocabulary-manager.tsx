@@ -20,6 +20,7 @@ import type { UserVocabularyEntry, VocabularyStatus } from "@/types/domain";
 interface VocabularyManagerProps {
   initialEntries: UserVocabularyEntry[];
   explanationLanguageCode: string;
+  previewMode?: boolean;
 }
 
 const FALLBACK_DISTRACTORS = [
@@ -31,6 +32,7 @@ const FALLBACK_DISTRACTORS = [
 export function VocabularyManager({
   initialEntries,
   explanationLanguageCode,
+  previewMode = false,
 }: VocabularyManagerProps) {
   const [entries, setEntries] = useState<UserVocabularyEntry[]>(initialEntries);
   const [filter, setFilter] = useState<"all" | VocabularyStatus>("all");
@@ -97,6 +99,42 @@ export function VocabularyManager({
       return;
     }
 
+    if (previewMode) {
+      const now = new Date().toISOString();
+      const newEntry: UserVocabularyEntry = {
+        id: `preview-vocab-${Date.now()}`,
+        userId: "preview-user",
+        vocabularyId: `vocab-${Date.now()}`,
+        sourceConversationId: null,
+        status: "saved",
+        personalNote: null,
+        reviewCount: 0,
+        lastReviewedAt: null,
+        learnedAt: null,
+        createdAt: now,
+        updatedAt: now,
+        vocabulary: {
+          id: `vocab-${Date.now()}`,
+          languageCode: "en",
+          term: term.trim(),
+          partOfSpeech: null,
+          definition: definition.trim(),
+          exampleSentence: exampleSentence.trim(),
+          explanationLanguageCode,
+          explanationTranslation: note.trim() || null,
+          createdAt: now,
+        },
+      };
+      setEntries((prev) => [newEntry, ...prev]);
+      setSelectedId(newEntry.id);
+      setTerm("");
+      setDefinition("");
+      setExampleSentence("");
+      setNote("");
+      setShowAddForm(false);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const response = await fetch("/api/vocabulary", {
@@ -140,6 +178,22 @@ export function VocabularyManager({
   }
 
   async function updateStatus(id: string, status: VocabularyStatus) {
+    if (previewMode) {
+      setEntries((prev) =>
+        prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                status,
+                reviewCount: item.reviewCount + 1,
+                learnedAt: status === "learned" ? new Date().toISOString() : null,
+              }
+            : item
+        )
+      );
+      return;
+    }
+
     const response = await fetch(`/api/vocabulary/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -163,6 +217,11 @@ export function VocabularyManager({
   }
 
   async function handleDelete(id: string) {
+    if (previewMode) {
+      setEntries((prev) => prev.filter((item) => item.id !== id));
+      return;
+    }
+
     const response = await fetch(`/api/vocabulary/${id}`, {
       method: "DELETE",
     });

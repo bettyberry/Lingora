@@ -20,6 +20,7 @@ export type LearningGoal =
   | "international_travel";
 
 export type ConversationStatus = "active" | "completed" | "archived";
+export type ConversationMode = "text" | "voice" | "video";
 export type MessageRole = "user" | "assistant" | "system";
 export type MessageModality = "text" | "voice";
 export type VocabularyStatus = "saved" | "reviewing" | "learned";
@@ -61,6 +62,8 @@ export interface AiPersona {
   id: string;
   slug: string;
   name: string;
+  gender: "girl" | "boy";
+  avatarUrl: string;
   roleTitle: string;
   tone: string;
   bio: string;
@@ -79,9 +82,16 @@ export interface Scenario {
   persona?: AiPersona | null;
   openingPrompt: string;
   suggestedStarters: string[];
+  learningObjectives?: string[];
   contextInstructions: string;
   estimatedMinutes: number;
   sortOrder: number;
+}
+
+export interface ConfidenceCheckIn {
+  score: number;
+  note?: string;
+  recordedAt: string;
 }
 
 export interface Conversation {

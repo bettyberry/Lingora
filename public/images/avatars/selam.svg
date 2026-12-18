@@ -1,0 +1,65 @@
+<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="selamBg" x1="90" y1="0" x2="90" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1EAFF" />
+      <stop offset="100%" stop-color="#D9C8FB" />
+    </linearGradient>
+    <linearGradient id="selamTop" x1="90" y1="126" x2="90" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#754AE8" />
+      <stop offset="100%" stop-color="#5328C4" />
+    </linearGradient>
+  </defs>
+
+  <circle cx="90" cy="90" r="90" fill="url(#selamBg)" />
+
+  <!-- Curly back hair puffs -->
+  <circle cx="48" cy="84" r="22" fill="#2A1C3D" />
+  <circle cx="132" cy="84" r="22" fill="#2A1C3D" />
+  <circle cx="54" cy="56" r="22" fill="#2A1C3D" />
+  <circle cx="126" cy="56" r="22" fill="#2A1C3D" />
+  <circle cx="90" cy="46" r="32" fill="#2A1C3D" />
+  <circle cx="45" cy="110" r="18" fill="#241636" />
+  <circle cx="135" cy="110" r="18" fill="#241636" />
+
+  <!-- Shoulders / Lavender sweater -->
+  <path d="M26 180C31 144 54 128 90 128C126 128 149 144 154 180H26Z" fill="url(#selamTop)" />
+  <path d="M68 130C76 142 104 142 112 130" stroke="#EFE8FF" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Neck -->
+  <rect x="78" y="108" width="24" height="28" rx="12" fill="#B5744D" />
+
+  <!-- Ears + subtle gold studs -->
+  <circle cx="55" cy="88" r="7" fill="#B8764E" />
+  <circle cx="125" cy="88" r="7" fill="#B8764E" />
+  <circle cx="54" cy="93" r="2.2" fill="#FFC23B" />
+  <circle cx="126" cy="93" r="2.2" fill="#FFC23B" />
+
+  <!-- Face -->
+  <path d="M56 78C56 54 70 42 90 42C110 42 124 54 124 78C124 102 108 119 90 119C72 119 56 102 56 78Z" fill="#C9855B" />
+
+  <!-- Lavender headband -->
+  <path d="M55 68C64 46 116 46 125 68" stroke="#8C62F2" stroke-width="7" stroke-linecap="round" />
+
+  <!-- Bangs / curls framing forehead -->
+  <path d="M57 68C68 50 112 50 123 68C112 59 96 58 90 64C84 58 68 59 57 68Z" fill="#2A1C3D" />
+
+  <!-- Eyebrows -->
+  <path d="M67 74C72 71 78 71 82 74" stroke="#2A1C3D" stroke-width="2.6" stroke-linecap="round" />
+  <path d="M98 74C102 71 108 71 113 74" stroke="#2A1C3D" stroke-width="2.6" stroke-linecap="round" />
+
+  <!-- Eyes -->
+  <circle cx="75" cy="84" r="5" fill="#1F1430" />
+  <circle cx="73.5" cy="82.2" r="1.8" fill="#FFFFFF" />
+  <circle cx="105" cy="84" r="5" fill="#1F1430" />
+  <circle cx="103.5" cy="82.2" r="1.8" fill="#FFFFFF" />
+
+  <!-- Rosy cheeks -->
+  <ellipse cx="67" cy="94" rx="6" ry="3.2" fill="#F2949C" fill-opacity="0.45" />
+  <ellipse cx="113" cy="94" rx="6" ry="3.2" fill="#F2949C" fill-opacity="0.45" />
+
+  <!-- Nose -->
+  <path d="M90 83C91 88 92 92 89 94" stroke="#9E623F" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Warm open smile -->
+  <path d="M78 100C83 108 97 108 102 100Z" fill="#FFFFFF" stroke="#8C4F32" stroke-width="1.5" stroke-linejoin="round" />
+</svg>

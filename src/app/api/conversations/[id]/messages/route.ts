@@ -60,7 +60,7 @@ export async function POST(
         user_id: auth.user.id,
         role: "user",
         content: parsed.data.content,
-        modality: "text",
+        modality: parsed.data.modality,
       })
       .select("*")
       .single();
@@ -174,6 +174,7 @@ export async function POST(
         content: userMessageRow.content,
         gentleCorrection: null,
         explanationNote: null,
+        modality: userMessageRow.modality,
         createdAt: userMessageRow.created_at,
       },
       assistantMessage: {
@@ -182,6 +183,7 @@ export async function POST(
         content: assistantRow.content,
         gentleCorrection: assistantRow.gentle_correction,
         explanationNote: assistantRow.explanation_note,
+        modality: assistantRow.modality,
         createdAt: assistantRow.created_at,
       },
       suggestedVocab: aiReply.suggestedFollowUpVocab,

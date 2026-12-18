@@ -1,0 +1,49 @@
+<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="danielBg" x1="90" y1="0" x2="90" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAF0FF" />
+      <stop offset="100%" stop-color="#CFD9FC" />
+    </linearGradient>
+    <linearGradient id="danielHoodie" x1="90" y1="126" x2="90" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5136C2" />
+      <stop offset="100%" stop-color="#35208F" />
+    </linearGradient>
+  </defs>
+
+  <circle cx="90" cy="90" r="90" fill="url(#danielBg)" />
+
+  <!-- Shoulders / Indigo hoodie & white tee -->
+  <path d="M24 180C29 143 53 128 90 128C127 128 151 143 156 180H24Z" fill="url(#danielHoodie)" />
+  <path d="M68 129L90 152L112 129H68Z" fill="#FFFFFF" />
+  <path d="M75 144V168M105 144V168" stroke="#D8CEFB" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Neck -->
+  <rect x="78" y="109" width="24" height="27" rx="11" fill="#A66843" />
+
+  <!-- Ears -->
+  <circle cx="54" cy="88" r="7" fill="#AD6D48" />
+  <circle cx="126" cy="88" r="7" fill="#AD6D48" />
+
+  <!-- Face -->
+  <path d="M56 76C56 50 70 40 90 40C110 40 124 50 124 76C124 102 108 119 90 119C72 119 56 102 56 76Z" fill="#BA7750" />
+
+  <!-- Clean short textured hair -->
+  <path d="M55 72C53 43 70 28 92 28C114 28 127 44 125 72C122 57 109 50 90 50C71 50 59 57 55 72Z" fill="#1F192E" />
+  <path d="M68 38C78 33 98 33 110 39" stroke="#392E52" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Eyebrows -->
+  <path d="M67 74C72 71 78 71 83 74" stroke="#1F192E" stroke-width="2.8" stroke-linecap="round" />
+  <path d="M97 74C102 71 108 71 113 74" stroke="#1F192E" stroke-width="2.8" stroke-linecap="round" />
+
+  <!-- Eyes -->
+  <circle cx="75" cy="84" r="4.8" fill="#1A1228" />
+  <circle cx="73.5" cy="82.4" r="1.7" fill="#FFFFFF" />
+  <circle cx="105" cy="84" r="4.8" fill="#1A1228" />
+  <circle cx="103.5" cy="82.4" r="1.7" fill="#FFFFFF" />
+
+  <!-- Nose -->
+  <path d="M90 82C91 88 92 92 89 94" stroke="#8C5131" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Confident friendly smile -->
+  <path d="M77 101C82 108 98 108 103 101Z" fill="#FFFFFF" stroke="#80492B" stroke-width="1.5" stroke-linejoin="round" />
+</svg>

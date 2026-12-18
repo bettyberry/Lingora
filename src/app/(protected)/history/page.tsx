@@ -1,6 +1,8 @@
-import { BookOpen, CheckCircle2, Clock } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Clock, Sparkles } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ConfidenceCheckinCard } from "@/components/history/confidence-checkin";
 import { HistoryList } from "@/components/history/history-list";
 import { Card } from "@/components/ui/card";
 import { DEFAULT_SCENARIOS, formatLevelLabel, LEARNING_GOALS } from "@/lib/constants/catalog";
@@ -15,16 +17,26 @@ import {
   getRecentConversations,
   getScenariosCatalog,
 } from "@/lib/data/queries";
+import { buildLearningRecommendations } from "@/lib/data/recommendations";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getAuthenticatedContext } from "@/lib/supabase/server";
+import type { ConfidenceCheckIn } from "@/types/domain";
 
 export default async function HistoryPage() {
   let preferences = getPreviewProfileAndPreferences().preferences;
   let conversations = getPreviewConversations();
   let progress = getPreviewProgressSummary();
   let scenarios = [...DEFAULT_SCENARIOS];
+  let confidenceHistory: ConfidenceCheckIn[] = [
+    {
+      score: 4,
+      note: "Felt comfortable speaking in Everyday Conversations",
+      recordedAt: new Date().toISOString(),
+    },
+  ];
+  const previewMode = !isSupabaseConfigured();
 
-  if (isSupabaseConfigured()) {
+  if (!previewMode) {
     const auth = await getAuthenticatedContext();
     if (!auth) {
       redirect("/auth/sign-in");
@@ -43,7 +55,18 @@ export default async function HistoryPage() {
     conversations = dbConversations;
     progress = dbProgress;
     scenarios = dbScenarios;
+    confidenceHistory = Array.isArray(auth.user.user_metadata?.confidence_history)
+      ? (auth.user.user_metadata.confidence_history as ConfidenceCheckIn[])
+      : [];
   }
+
+  const recommendations = buildLearningRecommendations({
+    scenarios,
+    conversations,
+    preferences,
+    vocabularySavedCount: progress.vocabularySavedCount,
+    vocabularyLearnedCount: progress.vocabularyLearnedCount,
+  });
 
   const activeGoals = (preferences?.learningGoals ?? []).map(
     (g) => LEARNING_GOALS.find((item) => item.value === g)?.label ?? g
@@ -279,9 +302,43 @@ export default async function HistoryPage() {
         </div>
       </Card>
 
+      <ConfidenceCheckinCard
+        initialHistory={confidenceHistory}
+        previewMode={previewMode}
+      />
+
+      {/* Personalized Learning Recommendations */}
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-lg font-bold text-[#1E1740]">
+          <Sparkles className="h-4 w-4 text-[#653AE4]" aria-hidden="true" />
+          Recommended next steps
+        </h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {recommendations.map((rec) => (
+            <Card key={rec.id} className="flex flex-col justify-between p-5">
+              <div>
+                <h3 className="text-sm font-bold text-[#1E1740]">{rec.title}</h3>
+                <p className="mt-1.5 text-xs leading-relaxed text-[#5C567A]">
+                  {rec.description}
+                </p>
+              </div>
+              <div className="mt-4">
+                <Link
+                  href={rec.href}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#653AE4] hover:underline"
+                >
+                  {rec.actionLabel}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
       <section className="space-y-4">
         <h2 className="text-xl font-bold text-[#1E1740]">Saved conversations</h2>
-        <HistoryList initialConversations={conversations} />
+        <HistoryList initialConversations={conversations} previewMode={previewMode} />
       </section>
     </div>
   );

@@ -249,6 +249,7 @@ export default async function DashboardPage() {
                 <StartScenarioButton
                   scenarioSlug={nextScenario.slug}
                   label="Continue"
+                  previewMode={!isSupabaseConfigured()}
                 />
               </div>
             </div>
@@ -401,6 +402,7 @@ export default async function DashboardPage() {
           scenarios={scenarios}
           completedTitles={completedTitles}
           nextRecommendedSlug={nextScenario.slug}
+          previewMode={!isSupabaseConfigured()}
         />
       </section>
     </div>

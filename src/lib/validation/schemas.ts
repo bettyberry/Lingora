@@ -78,6 +78,12 @@ export const createConversationSchema = z.object({
   scenarioSlug: z.string().trim().min(1).max(100),
   difficultyLevel: proficiencyLevelSchema.optional(),
   explanationLanguageCode: z.enum(["am", "en"]).optional(),
+  personaSlug: z.string().trim().min(1).max(100).optional(),
+});
+
+export const updateConversationSchema = z.object({
+  difficultyLevel: proficiencyLevelSchema.optional(),
+  personaSlug: z.string().trim().min(1).max(100).optional(),
 });
 
 export const sendMessageSchema = z.object({
@@ -87,6 +93,7 @@ export const sendMessageSchema = z.object({
     .min(1, "Write a short reply before sending.")
     .max(2000, "Please keep each message under 2,000 characters."),
   requestExplanation: z.boolean().optional().default(false),
+  modality: z.enum(["text", "voice"]).optional().default("text"),
 });
 
 export const endConversationSchema = z.object({
@@ -121,6 +128,12 @@ export const privacySettingsSchema = z.object({
   explanationLanguageCode: z.enum(["am", "en"]).optional(),
   proficiencyLevel: proficiencyLevelSchema.optional(),
   learningStyle: learningStyleSchema.optional(),
+  learningGoals: z.array(learningGoalSchema).min(1).max(7).optional(),
+});
+
+export const confidenceCheckInSchema = z.object({
+  score: z.number().int().min(1).max(5),
+  note: z.string().trim().max(300).optional(),
 });
 
 export type OnboardingInput = z.infer<typeof onboardingSchema>;

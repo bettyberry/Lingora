@@ -196,11 +196,23 @@ export const SUPPORTED_LANGUAGES: ReadonlyArray<LanguageOption> = [
   },
 ];
 
+export const INTERFACE_LANGUAGES: ReadonlyArray<{
+  code: string;
+  name: string;
+  nativeName: string;
+  isEnabled: boolean;
+}> = [
+  { code: "en", name: "English", nativeName: "English", isEnabled: true },
+  { code: "am", name: "Amharic", nativeName: "አማርኛ", isEnabled: false },
+];
+
 export const DEFAULT_PERSONAS: ReadonlyArray<AiPersona> = [
   {
     id: "persona-selam",
     slug: "selam-warm-guide",
     name: "Selam",
+    gender: "girl",
+    avatarUrl: "/images/avatars/selam.svg",
     roleTitle: "Patient Conversation Partner",
     tone: "Warm, calm, encouraging",
     bio: "Selam helps you feel comfortable speaking naturally at your own pace without worrying about mistakes.",
@@ -211,6 +223,8 @@ export const DEFAULT_PERSONAS: ReadonlyArray<AiPersona> = [
     id: "persona-daniel",
     slug: "daniel-career-coach",
     name: "Daniel",
+    gender: "boy",
+    avatarUrl: "/images/avatars/daniel.svg",
     roleTitle: "Interview & Workplace Partner",
     tone: "Supportive, clear, professional",
     bio: "Daniel practises job interviews, remote team calls, and professional introductions with calm, practical guidance.",
@@ -221,11 +235,25 @@ export const DEFAULT_PERSONAS: ReadonlyArray<AiPersona> = [
     id: "persona-hana",
     slug: "hana-academic-mentor",
     name: "Hana",
+    gender: "girl",
+    avatarUrl: "/images/avatars/hana.svg",
     roleTitle: "University & Scholarship Mentor",
     tone: "Thoughtful, curious, encouraging",
     bio: "Hana helps learners prepare for university discussions, seminar questions, and international scholarship interviews.",
     systemPromptTemplate:
       "You are Hana, an encouraging academic mentor on Lingora helping learners express ideas clearly in academic discussions.",
+  },
+  {
+    id: "persona-noah",
+    slug: "noah-everyday-friend",
+    name: "Noah",
+    gender: "boy",
+    avatarUrl: "/images/avatars/noah.svg",
+    roleTitle: "Everyday & Travel Speaking Partner",
+    tone: "Friendly, relaxed, conversational",
+    bio: "Noah practises everyday chats, ordering food, travel situations, and casual storytelling so English feels natural.",
+    systemPromptTemplate:
+      "You are Noah, a friendly, upbeat everyday conversation partner on Lingora helping learners speak comfortably in daily life.",
   },
 ];
 
@@ -247,6 +275,11 @@ export const DEFAULT_SCENARIOS: ReadonlyArray<Scenario> = [
       "Hi! My name is Dawit, and I live in Addis Ababa.",
       "Hello, nice to meet you. I am studying computer science.",
       "Hi! I am a little nervous, so I want to start slowly.",
+    ],
+    learningObjectives: [
+      "Share your name, background, and main interests comfortably",
+      "Use natural present simple sentences to describe daily life",
+      "Ask a polite follow-up question to keep introductions flowing",
     ],
     contextInstructions:
       "Keep sentences short and welcoming. Encourage the learner to share 1-2 simple details about their life or interests.",
@@ -271,6 +304,11 @@ export const DEFAULT_SCENARIOS: ReadonlyArray<Scenario> = [
       "I would like a cup of coffee and a salad, please.",
       "What do you recommend for someone who likes mild food?",
     ],
+    learningObjectives: [
+      "Ask clarifying questions about menu options politely",
+      "Use 'Could I have...' and 'I would like...' naturally",
+      "Respond calmly when a server offers choices",
+    ],
     contextInstructions:
       "Roleplay as a friendly server. Keep the pace relaxed and model polite phrases.",
     estimatedMinutes: 8,
@@ -293,6 +331,11 @@ export const DEFAULT_SCENARIOS: ReadonlyArray<Scenario> = [
       "Thank you for having me. I have two years of experience in customer support.",
       "I recently graduated and I am excited to grow in a remote team.",
       "Can you help me practise explaining why I want this role?",
+    ],
+    learningObjectives: [
+      "Summarize your background and key strengths in clear past/present tense",
+      "Explain how you solved a teamwork challenge with concrete examples",
+      "Stay composed and ask thoughtful closing questions",
     ],
     contextInstructions:
       "Act as a kind interviewer. Ask one clear question at a time and gently offer stronger phrasing only when helpful.",
@@ -317,6 +360,11 @@ export const DEFAULT_SCENARIOS: ReadonlyArray<Scenario> = [
       "I want to explain why this scholarship matters for my research.",
       "Could you repeat the question in simpler words?",
     ],
+    learningObjectives: [
+      "Introduce opinions clearly using calm academic signposts",
+      "Connect personal study goals to community or research impact",
+      "Ask for clarification respectfully during seminars or interviews",
+    ],
     contextInstructions:
       "Encourage structured expression without overwhelming the learner.",
     estimatedMinutes: 12,
@@ -325,9 +373,9 @@ export const DEFAULT_SCENARIOS: ReadonlyArray<Scenario> = [
   {
     id: "scenario-international-colleagues",
     slug: "talking-with-international-colleagues",
-    title: "Talking with International Colleagues",
+    title: "International Meetings & Colleagues",
     description:
-      "Practise daily remote stand-ups, clarifying tasks, and friendly small talk with global teammates.",
+      "Practise international team meetings, daily stand-ups, clarifying tasks, and friendly small talk with global colleagues.",
     category: "career",
     targetLanguageCode: "en",
     recommendedLevel: "upper_intermediate",
@@ -339,6 +387,11 @@ export const DEFAULT_SCENARIOS: ReadonlyArray<Scenario> = [
       "Morning! It has been busy, and today I am finishing the weekly report.",
       "Hi! Could we review the timeline for Friday's delivery?",
       "Everything is going well, though I have one quick question about the task.",
+    ],
+    learningObjectives: [
+      "Give concise, natural status updates in international meetings",
+      "Confirm timelines, blockers, and next steps politely",
+      "Transition smoothly between friendly small talk and meeting topics",
     ],
     contextInstructions:
       "Simulate a warm remote team check-in. Model natural idioms and polite clarifying questions.",
@@ -363,6 +416,11 @@ export const DEFAULT_SCENARIOS: ReadonlyArray<Scenario> = [
       "Is the library within walking distance from here?",
       "Sorry, could you say that last part a little more slowly?",
     ],
+    learningObjectives: [
+      "Ask for landmarks, distances, and public transit directions clearly",
+      "Confirm step-by-step instructions back to the speaker",
+      "Politely ask someone to slow down or repeat directions",
+    ],
     contextInstructions:
       "Give clear, step-by-step directions and invite the learner to confirm understanding.",
     estimatedMinutes: 8,
@@ -385,6 +443,11 @@ export const DEFAULT_SCENARIOS: ReadonlyArray<Scenario> = [
       "My day has been quiet, and I spent some time reading.",
       "Today was tiring, so I am looking forward to the weekend.",
       "I want to talk about my favourite music and films.",
+    ],
+    learningObjectives: [
+      "Describe daily routines, hobbies, and weekend plans naturally",
+      "Connect ideas with simple linkers like 'because', 'so', and 'although'",
+      "Keep casual conversations going with warm follow-up questions",
     ],
     contextInstructions:
       "Maintain a natural, friendly conversation with warm follow-up questions.",

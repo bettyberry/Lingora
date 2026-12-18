@@ -1,20 +1,30 @@
 "use client";
 
-import { ArrowRight, Clock } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  MessageSquare,
+  Mic,
+  Video,
+} from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
+  DEFAULT_PERSONAS,
   formatLevelLabel,
   PROFICIENCY_LEVELS,
 } from "@/lib/constants/catalog";
-import type { ProficiencyLevel, Scenario } from "@/types/domain";
+import type { ConversationMode, ProficiencyLevel, Scenario } from "@/types/domain";
 
 interface ScenarioBrowserProps {
   scenarios: Scenario[];
   defaultLevel: ProficiencyLevel;
   defaultExplanationLang: "am" | "en";
+  previewMode?: boolean;
 }
 
 const CATEGORIES = [
@@ -25,10 +35,37 @@ const CATEGORIES = [
   { id: "travel", label: "Travel" },
 ] as const;
 
+const MODE_OPTIONS: ReadonlyArray<{
+  id: ConversationMode;
+  label: string;
+  description: string;
+  icon: typeof MessageSquare;
+}> = [
+  {
+    id: "text",
+    label: "Text Chat",
+    description: "Type at your own calm pace",
+    icon: MessageSquare,
+  },
+  {
+    id: "voice",
+    label: "Voice Conversation",
+    description: "Speak aloud & hear your avatar",
+    icon: Mic,
+  },
+  {
+    id: "video",
+    label: "Video Conversation",
+    description: "Face-to-face talking avatar + optional cam",
+    icon: Video,
+  },
+];
+
 export function ScenarioBrowser({
   scenarios,
   defaultLevel,
   defaultExplanationLang,
+  previewMode = false,
 }: ScenarioBrowserProps) {
   const router = useRouter();
   const [category, setCategory] = useState<string>("all");
@@ -37,6 +74,10 @@ export function ScenarioBrowser({
   const [explanationLang, setExplanationLang] = useState<"am" | "en">(
     defaultExplanationLang
   );
+  const [selectedPersonaSlug, setSelectedPersonaSlug] = useState<string>(
+    DEFAULT_PERSONAS[0]!.slug
+  );
+  const [selectedMode, setSelectedMode] = useState<ConversationMode>("video");
   const [startingSlug, setStartingSlug] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,6 +89,18 @@ export function ScenarioBrowser({
   async function startScenario(scenarioSlug: string) {
     setStartingSlug(scenarioSlug);
     setError(null);
+
+    if (previewMode) {
+      const params = new URLSearchParams({
+        level: selectedLevel,
+        exp: explanationLang,
+        persona: selectedPersonaSlug,
+        mode: selectedMode,
+      });
+      router.push(`/practice/preview-${scenarioSlug}?${params.toString()}`);
+      return;
+    }
+
     try {
       const response = await fetch("/api/conversations", {
         method: "POST",
@@ -56,6 +109,7 @@ export function ScenarioBrowser({
           scenarioSlug,
           difficultyLevel: selectedLevel,
           explanationLanguageCode: explanationLang,
+          personaSlug: selectedPersonaSlug,
         }),
       });
       const data = (await response.json()) as {
@@ -66,7 +120,7 @@ export function ScenarioBrowser({
         setError(data.error ?? "Could not start this conversation.");
         return;
       }
-      router.push(`/practice/${data.conversationId}`);
+      router.push(`/practice/${data.conversationId}?mode=${selectedMode}`);
     } catch {
       setError("Network error while starting conversation.");
     } finally {
@@ -76,51 +130,159 @@ export function ScenarioBrowser({
 
   return (
     <div className="space-y-6">
-      <Card tone="sand" className="p-5 sm:p-6">
-        <div className="grid gap-4 md:grid-cols-2">
+      {/* Step 1: Choose Girl or Boy AI Avatar */}
+      <Card className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <label
-              htmlFor="session-level"
-              className="block text-xs font-bold uppercase tracking-wider text-[#432C9E]"
-            >
-              Comfort level for this session
-            </label>
-            <select
-              id="session-level"
-              value={selectedLevel}
-              onChange={(e) => setSelectedLevel(e.target.value as ProficiencyLevel)}
-              className="mt-1.5 w-full rounded-2xl border border-[#DDD4F6] bg-white px-3.5 py-2.5 text-sm text-[#1E1740]"
-            >
-              {PROFICIENCY_LEVELS.map((lvl) => (
-                <option key={lvl.value} value={lvl.value}>
-                  {lvl.label}
-                </option>
-              ))}
-            </select>
+            <h2 className="text-base font-extrabold text-[#1E1740]">
+              1. Choose your AI speaking partner (Girl or Boy avatar)
+            </h2>
+            <p className="mt-0.5 text-xs text-[#5C567A]">
+              Pick who you feel most comfortable practising real-life English with.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {DEFAULT_PERSONAS.map((persona) => {
+            const isSelected = selectedPersonaSlug === persona.slug;
+            return (
+              <button
+                key={persona.slug}
+                type="button"
+                onClick={() => setSelectedPersonaSlug(persona.slug)}
+                className={`flex cursor-pointer flex-col items-center rounded-2xl border p-4 text-center transition-all ${
+                  isSelected
+                    ? "border-[#653AE4] bg-[#F4EFFE] shadow-[0_6px_18px_rgba(101,58,228,0.14)]"
+                    : "border-[#E6E0F8] bg-[#FAF9FF] hover:bg-white"
+                }`}
+              >
+                <div className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-white shadow-xs">
+                  <Image
+                    src={persona.avatarUrl}
+                    alt={`${persona.name} avatar`}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
+                </div>
+                <div className="mt-2.5 flex items-center gap-1.5">
+                  <span className="text-sm font-extrabold text-[#1E1740]">
+                    {persona.name}
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      persona.gender === "girl"
+                        ? "bg-[#FCE7F3] text-[#9D174D]"
+                        : "bg-[#E0F2FE] text-[#0369A1]"
+                    }`}
+                  >
+                    {persona.gender}
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[11px] font-semibold text-[#653AE4]">
+                  {persona.roleTitle}
+                </p>
+                <p className="mt-1 text-[11px] text-[#5C567A]">{persona.tone}</p>
+              </button>
+            );
+          })}
+        </div>
+      </Card>
+
+      {/* Step 2: Choose Conversation Mode + Level + Explanation Language */}
+      <Card tone="sand" className="p-5 sm:p-6">
+        <div className="space-y-4">
+          <div>
+            <h2 className="text-sm font-extrabold text-[#1E1740]">
+              2. Choose how you want to talk
+            </h2>
+            <div className="mt-2.5 grid gap-3 sm:grid-cols-3">
+              {MODE_OPTIONS.map((opt) => {
+                const Icon = opt.icon;
+                const active = selectedMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSelectedMode(opt.id)}
+                    className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 text-left transition-all ${
+                      active
+                        ? "border-[#653AE4] bg-[#653AE4] text-white shadow-sm"
+                        : "border-[#DDD4F6] bg-white text-[#1E1740] hover:bg-[#FAF9FF]"
+                    }`}
+                  >
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                        active
+                          ? "bg-white/20 text-white"
+                          : "bg-[#EFEBF9] text-[#653AE4]"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold sm:text-sm">{opt.label}</p>
+                      <p
+                        className={`text-[11px] ${
+                          active ? "text-[#EAE4FE]" : "text-[#5C567A]"
+                        }`}
+                      >
+                        {opt.description}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="explanation-lang"
-              className="block text-xs font-bold uppercase tracking-wider text-[#432C9E]"
-            >
-              Explanation language
-            </label>
-            <select
-              id="explanation-lang"
-              value={explanationLang}
-              onChange={(e) =>
-                setExplanationLang(e.target.value === "am" ? "am" : "en")
-              }
-              className="mt-1.5 w-full rounded-2xl border border-[#DDD4F6] bg-white px-3.5 py-2.5 text-sm text-[#1E1740]"
-            >
-              <option value="am">Amharic (አማርኛ)</option>
-              <option value="en">English</option>
-            </select>
+          <div className="grid gap-4 border-t border-[#E2D9FA] pt-4 md:grid-cols-2">
+            <div>
+              <label
+                htmlFor="session-level"
+                className="block text-xs font-bold uppercase tracking-wider text-[#432C9E]"
+              >
+                Comfort level
+              </label>
+              <select
+                id="session-level"
+                value={selectedLevel}
+                onChange={(e) => setSelectedLevel(e.target.value as ProficiencyLevel)}
+                className="mt-1.5 w-full rounded-2xl border border-[#DDD4F6] bg-white px-3.5 py-2.5 text-sm text-[#1E1740]"
+              >
+                {PROFICIENCY_LEVELS.map((lvl) => (
+                  <option key={lvl.value} value={lvl.value}>
+                    {lvl.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="explanation-lang"
+                className="block text-xs font-bold uppercase tracking-wider text-[#432C9E]"
+              >
+                Explanation language
+              </label>
+              <select
+                id="explanation-lang"
+                value={explanationLang}
+                onChange={(e) =>
+                  setExplanationLang(e.target.value === "am" ? "am" : "en")
+                }
+                className="mt-1.5 w-full rounded-2xl border border-[#DDD4F6] bg-white px-3.5 py-2.5 text-sm text-[#1E1740]"
+              >
+                <option value="am">Amharic (አማርኛ)</option>
+                <option value="en">English</option>
+              </select>
+            </div>
           </div>
         </div>
       </Card>
 
+      {/* Step 3: Choose Real-World Scenario */}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Scenario categories">
         {CATEGORIES.map((cat) => (
           <button
@@ -129,7 +291,7 @@ export function ScenarioBrowser({
             role="tab"
             aria-selected={category === cat.id}
             onClick={() => setCategory(cat.id)}
-            className={`rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+            className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
               category === cat.id
                 ? "bg-[#6B4CE6] text-white"
                 : "border border-[#E6E0F8] bg-white text-[#453E63] hover:bg-[#EFEBF9]"
@@ -167,14 +329,18 @@ export function ScenarioBrowser({
                 {scenario.description}
               </p>
 
-              {scenario.persona ? (
-                <p className="mt-4 text-xs text-[#5C567A]">
-                  Partner:{" "}
-                  <strong className="font-semibold text-[#1E1740]">
-                    {scenario.persona.name}
-                  </strong>{" "}
-                  — {scenario.persona.roleTitle}
-                </p>
+              {scenario.learningObjectives?.length ? (
+                <ul className="mt-3.5 space-y-1.5 rounded-2xl bg-[#FAF9FF] p-3 text-xs text-[#453E63]">
+                  {scenario.learningObjectives.slice(0, 2).map((obj) => (
+                    <li key={obj} className="flex items-start gap-2">
+                      <CheckCircle2
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6B4CE6]"
+                        aria-hidden="true"
+                      />
+                      <span>{obj}</span>
+                    </li>
+                  ))}
+                </ul>
               ) : null}
             </div>
 
@@ -187,7 +353,7 @@ export function ScenarioBrowser({
               >
                 {startingSlug === scenario.slug
                   ? "Starting conversation..."
-                  : "Begin conversation"}
+                  : `Start ${selectedMode} conversation`}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>

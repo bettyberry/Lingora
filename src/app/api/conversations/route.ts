@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { DEFAULT_PERSONAS } from "@/lib/constants/catalog";
 import {
   getProfileAndPreferences,
   getRecentConversations,
@@ -71,14 +72,37 @@ export async function POST(request: Request) {
 
     const aiConfig = getAiProviderConfig();
     const isUuidScenario = /^[0-9a-f-]{36}$/i.test(scenario.id);
-    const isUuidPersona = Boolean(scenario.personaId && /^[0-9a-f-]{36}$/i.test(scenario.personaId));
+
+    let resolvedPersonaId: string | null = scenario.personaId ?? null;
+    if (parsed.data.personaSlug) {
+      const { data: dbPersona } = await auth.supabase
+        .from("ai_personas")
+        .select("id")
+        .eq("slug", parsed.data.personaSlug)
+        .maybeSingle();
+
+      if (dbPersona?.id) {
+        resolvedPersonaId = String(dbPersona.id);
+      } else {
+        const localPersona = DEFAULT_PERSONAS.find(
+          (p) => p.slug === parsed.data.personaSlug
+        );
+        if (localPersona) {
+          resolvedPersonaId = localPersona.id;
+        }
+      }
+    }
+
+    const isUuidPersona = Boolean(
+      resolvedPersonaId && /^[0-9a-f-]{36}$/i.test(resolvedPersonaId)
+    );
 
     const { data: conversation, error: convErr } = await auth.supabase
       .from("conversations")
       .insert({
         user_id: auth.user.id,
         scenario_id: isUuidScenario ? scenario.id : null,
-        persona_id: isUuidPersona ? scenario.personaId : null,
+        persona_id: isUuidPersona ? resolvedPersonaId : null,
         target_language_code: scenario.targetLanguageCode,
         explanation_language_code: explanationLanguageCode,
         difficulty_level: difficultyLevel,
@@ -120,6 +144,34 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json(
       { error: "Unexpected error starting conversation." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE() {
+  try {
+    const auth = await getAuthenticatedContext();
+    if (!auth) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { error } = await auth.supabase
+      .from("conversations")
+      .delete()
+      .eq("user_id", auth.user.id);
+
+    if (error) {
+      return NextResponse.json(
+        { error: "Could not clear conversation history." },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json(
+      { error: "Unexpected error clearing conversation history." },
       { status: 500 }
     );
   }

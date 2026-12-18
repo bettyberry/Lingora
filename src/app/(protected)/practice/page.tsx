@@ -29,6 +29,8 @@ export default async function PracticeIndexPage() {
     scenarios = dbScenarios;
   }
 
+  const previewMode = !isSupabaseConfigured();
+
   return (
     <div className="space-y-6">
       <div>
@@ -47,6 +49,7 @@ export default async function PracticeIndexPage() {
         defaultExplanationLang={
           preferences?.explanationLanguageCode === "am" ? "am" : "en"
         }
+        previewMode={previewMode}
       />
     </div>
   );

@@ -1,0 +1,56 @@
+<svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="hanaBg" x1="90" y1="0" x2="90" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF0F5" />
+      <stop offset="100%" stop-color="#E7D8FC" />
+    </linearGradient>
+    <linearGradient id="hanaCardigan" x1="90" y1="128" x2="90" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9069F3" />
+      <stop offset="100%" stop-color="#6942D6" />
+    </linearGradient>
+  </defs>
+
+  <circle cx="90" cy="90" r="90" fill="url(#hanaBg)" />
+
+  <!-- Sleek shoulder-length dark hair -->
+  <path d="M44 134C40 78 52 34 90 34C128 34 140 78 136 134C132 146 122 150 112 148H68C58 150 48 146 44 134Z" fill="#281E38" />
+
+  <!-- Cardigan & cream top -->
+  <path d="M26 180C32 144 54 128 90 128C126 128 148 144 154 180H26Z" fill="url(#hanaCardigan)" />
+  <path d="M72 129L90 156L108 129H72Z" fill="#FFF9F4" />
+
+  <!-- Neck -->
+  <rect x="78" y="108" width="24" height="27" rx="11" fill="#E6B292" />
+
+  <!-- Ears -->
+  <circle cx="55" cy="88" r="6.5" fill="#EDBA9B" />
+  <circle cx="125" cy="88" r="6.5" fill="#EDBA9B" />
+
+  <!-- Face -->
+  <path d="M57 76C57 52 70 42 90 42C110 42 123 52 123 76C123 100 107 118 90 118C73 118 57 100 57 76Z" fill="#F5C6A8" />
+
+  <!-- Side-parted front hair -->
+  <path d="M55 76C54 48 70 36 92 36C113 36 126 50 125 76C119 59 105 51 87 52C71 53 60 61 55 76Z" fill="#281E38" />
+
+  <!-- Stylish round academic glasses -->
+  <g stroke="#4E319E" stroke-width="2.4">
+    <circle cx="74" cy="84" r="10.5" fill="#FFFFFF" fill-opacity="0.18" />
+    <circle cx="106" cy="84" r="10.5" fill="#FFFFFF" fill-opacity="0.18" />
+    <path d="M84.5 84H95.5" />
+  </g>
+
+  <!-- Eyebrows & Eyes -->
+  <path d="M67 71C71 69 77 69 81 71" stroke="#281E38" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M99 71C103 69 109 69 113 71" stroke="#281E38" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="74" cy="84" r="4.3" fill="#23163B" />
+  <circle cx="72.7" cy="82.6" r="1.5" fill="#FFFFFF" />
+  <circle cx="106" cy="84" r="4.3" fill="#23163B" />
+  <circle cx="104.7" cy="82.6" r="1.5" fill="#FFFFFF" />
+
+  <!-- Blush -->
+  <ellipse cx="66" cy="95" rx="5.5" ry="2.8" fill="#F294A4" fill-opacity="0.45" />
+  <ellipse cx="114" cy="95" rx="5.5" ry="2.8" fill="#F294A4" fill-opacity="0.45" />
+
+  <!-- Smile -->
+  <path d="M78 101C83 107 97 107 102 101" stroke="#A65E4D" stroke-width="2.4" stroke-linecap="round" />
+</svg>

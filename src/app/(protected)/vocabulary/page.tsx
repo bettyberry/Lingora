@@ -31,6 +31,8 @@ export default async function VocabularyPage() {
     entries = dbEntries;
   }
 
+  const previewMode = !isSupabaseConfigured();
+
   return (
     <div className="space-y-6">
       <div>
@@ -46,6 +48,7 @@ export default async function VocabularyPage() {
       <VocabularyManager
         initialEntries={entries}
         explanationLanguageCode={preferences?.explanationLanguageCode ?? "en"}
+        previewMode={previewMode}
       />
     </div>
   );

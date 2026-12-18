@@ -22,6 +22,7 @@ interface ConversationPathProps {
   scenarios: Scenario[];
   completedTitles: string[];
   nextRecommendedSlug: string;
+  previewMode?: boolean;
 }
 
 const CATEGORY_ICON_MAP = {
@@ -42,12 +43,18 @@ export function ConversationPath({
   scenarios,
   completedTitles,
   nextRecommendedSlug,
+  previewMode = false,
 }: ConversationPathProps) {
   const router = useRouter();
   const [startingSlug, setStartingSlug] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function handleStart(slug: string) {
+    if (previewMode) {
+      router.push(`/practice/preview-${slug}`);
+      return;
+    }
+
     setStartingSlug(slug);
     setError(null);
     try {
@@ -90,21 +97,19 @@ export function ConversationPath({
         return (
           <div
             key={scenario.slug}
-            className={`flex flex-col justify-between gap-3 rounded-[22px] border p-4 transition-colors sm:flex-row sm:items-center sm:px-5 sm:py-4 ${
-              isNext
-                ? "border-[#6B4CE6]/45 bg-[#EFEBF9]"
-                : "border-[#E8E2FA] bg-white hover:border-[#CFC3F5]"
-            }`}
+            className={`flex flex-col justify-between gap-3 rounded-[22px] border p-4 transition-colors sm:flex-row sm:items-center sm:px-5 sm:py-4 ${isNext
+              ? "border-[#6B4CE6]/45 bg-[#EFEBF9]"
+              : "border-[#E8E2FA] bg-white hover:border-[#CFC3F5]"
+              }`}
           >
             <div className="flex items-start gap-3.5 sm:items-center">
               <div
-                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
-                  isCompleted
-                    ? "bg-[#6B4CE6]/15 text-[#6B4CE6]"
-                    : isNext
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${isCompleted
+                  ? "bg-[#6B4CE6]/15 text-[#6B4CE6]"
+                  : isNext
                     ? "bg-[#6B4CE6] text-white"
                     : "bg-[#F6F4FF] text-[#6B4CE6]"
-                }`}
+                  }`}
               >
                 {isCompleted ? (
                   <Check className="h-4 w-4" aria-hidden="true" />

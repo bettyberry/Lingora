@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { SampleConversationPreview } from "@/components/landing/sample-conversation-preview";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -43,29 +42,6 @@ const FEATURE_STRIP = [
   },
 ];
 
-const FAQS = [
-  {
-    question: "What if I am a complete beginner and make lots of mistakes?",
-    answer:
-      "You are welcome here. Lingora adapts to your comfort level, keeps sentences clear, and focuses on helping you express your thoughts without fear of being judged.",
-  },
-  {
-    question: "Which languages can I learn right now?",
-    answer:
-      "English is available now, with Amharic and English available as explanation languages. Our architecture is ready to add Afaan Oromo and Tigrinya explanations plus Korean, Mandarin Chinese, Japanese, French, German, and Spanish learning tracks in upcoming releases.",
-  },
-  {
-    question: "Does Lingora offer voice conversations yet?",
-    answer:
-      "Our current release focuses on reliable, distraction-free text conversations so you can think and reply comfortably. Real speech recognition and text-to-speech voice mode are planned for our next phase—and we never ask for microphone permission until voice mode is live.",
-  },
-  {
-    question: "Who can see my practice conversations?",
-    answer:
-      "Only you. Conversations are protected by strict row-level database isolation, and you can manage retention settings or delete transcripts directly from your Privacy & Settings page.",
-  },
-];
-
 export default async function LandingPage() {
   const auth = await getAuthenticatedContext();
   const primaryHref = auth ? "/dashboard" : "/auth/sign-up";
@@ -91,10 +67,10 @@ export default async function LandingPage() {
             <a href="#languages" className="hover:text-[#6B4CE6]">
               Languages
             </a>
-            <a href="#sample-conversation" className="hover:text-[#6B4CE6]">
+            <a href="#testimonial" className="hover:text-[#6B4CE6]">
               Experience
             </a>
-            <a href="#faq" className="hover:text-[#6B4CE6]">
+            <a href="#about" className="hover:text-[#6B4CE6]">
               About
             </a>
           </nav>
@@ -167,7 +143,7 @@ export default async function LandingPage() {
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </LinkButton>
                   <a
-                    href="#sample-conversation"
+                    href="#how-it-works"
                     className="inline-flex items-center gap-2.5 text-sm font-semibold text-[#1E1740] transition-colors hover:text-[#6B4CE6]"
                   >
                     <span className="flex h-8 w-8 items-center justify-center rounded-full border-[1.8px] border-[#1E1740] text-[#1E1740]">
@@ -265,7 +241,7 @@ export default async function LandingPage() {
         </section>
 
         {/* Popular Languages with circular flags + Testimonial CTA Banner */}
-        <section id="languages" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <section id="languages" className="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6">
           <div className="flex items-center justify-between">
             <h2 className="text-2xl font-extrabold text-[#1E1740]">
               Popular Languages
@@ -298,7 +274,10 @@ export default async function LandingPage() {
           </div>
 
           {/* Purple Gradient Testimonial & CTA Banner */}
-          <div className="relative mt-8 flex flex-col items-center justify-between gap-6 overflow-hidden rounded-[28px] bg-gradient-to-r from-[#5D36D6] via-[#6B45E6] to-[#876AF6] px-7 py-6 text-white shadow-[0_16px_40px_rgba(107,76,230,0.28)] sm:flex-row sm:px-9 sm:py-7">
+          <div
+            id="testimonial"
+            className="relative mt-8 flex flex-col items-center justify-between gap-6 overflow-hidden rounded-[28px] bg-gradient-to-r from-[#5D36D6] via-[#6B45E6] to-[#876AF6] px-7 py-6 text-white shadow-[0_16px_40px_rgba(107,76,230,0.28)] sm:flex-row sm:px-9 sm:py-7"
+          >
             {/* Soft botanical leaves at bottom-right matching reference */}
             <svg
               className="pointer-events-none -bottom-1 right-2 absolute h-24 w-24 opacity-90"
@@ -388,38 +367,9 @@ export default async function LandingPage() {
             </LinkButton>
           </div>
         </section>
-
-        {/* Interactive Sample Conversation */}
-        <section id="sample-conversation" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-          <div className="mb-5">
-            <h2 className="text-2xl font-bold text-[#1E1740]">
-              See how a Lingora chat feels
-            </h2>
-            <p className="mt-1 text-sm text-[#5C567A]">
-              Toggle between Amharic and English gentle explanation notes.
-            </p>
-          </div>
-          <SampleConversationPreview />
-        </section>
-
-        {/* FAQ */}
-        <section id="faq" className="mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-6">
-          <div className="grid gap-4 md:grid-cols-2">
-            {FAQS.map((item) => (
-              <Card key={item.question} className="p-5">
-                <h3 className="text-sm font-bold text-[#1E1740]">
-                  {item.question}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#5C567A] sm:text-sm">
-                  {item.answer}
-                </p>
-              </Card>
-            ))}
-          </div>
-        </section>
       </main>
 
-      <footer className="border-t border-[#E8E2FA] bg-[#F6F4FF] py-8">
+      <footer id="about" className="border-t border-[#E8E2FA] bg-[#F6F4FF] py-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <BrandMark href="/" size="sm" />

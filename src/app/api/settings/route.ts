@@ -44,7 +44,8 @@ export async function PATCH(request: Request) {
     if (
       parsed.data.explanationLanguageCode ||
       parsed.data.proficiencyLevel ||
-      parsed.data.learningStyle
+      parsed.data.learningStyle ||
+      parsed.data.learningGoals
     ) {
       const prefUpdate: Record<string, unknown> = {};
       if (parsed.data.explanationLanguageCode) {
@@ -55,6 +56,9 @@ export async function PATCH(request: Request) {
       }
       if (parsed.data.learningStyle) {
         prefUpdate.learning_style = parsed.data.learningStyle;
+      }
+      if (parsed.data.learningGoals) {
+        prefUpdate.learning_goals = parsed.data.learningGoals;
       }
 
       await auth.supabase
@@ -72,11 +76,30 @@ export async function PATCH(request: Request) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
   try {
     const auth = await getAuthenticatedContext();
     if (!auth) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { searchParams } = new URL(request.url);
+    const scope = searchParams.get("scope");
+
+    if (scope === "history") {
+      const { error } = await auth.supabase
+        .from("conversations")
+        .delete()
+        .eq("user_id", auth.user.id);
+
+      if (error) {
+        return NextResponse.json(
+          { error: "Could not clear conversation history." },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json({ ok: true, scope: "history" });
     }
 
     // Delete user-owned records first (cascades from profiles too)

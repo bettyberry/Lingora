@@ -9,13 +9,24 @@ import type { Conversation } from "@/types/domain";
 
 interface HistoryListProps {
   initialConversations: Conversation[];
+  previewMode?: boolean;
 }
 
-export function HistoryList({ initialConversations }: HistoryListProps) {
+export function HistoryList({
+  initialConversations,
+  previewMode = false,
+}: HistoryListProps) {
   const [conversations, setConversations] = useState(initialConversations);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [clearingAll, setClearingAll] = useState(false);
 
   async function handleDelete(id: string) {
+    if (previewMode) {
+      setConversations((prev) => prev.filter((item) => item.id !== id));
+      return;
+    }
+
     setDeletingId(id);
     try {
       const response = await fetch(`/api/conversations/${id}`, {
@@ -26,6 +37,25 @@ export function HistoryList({ initialConversations }: HistoryListProps) {
       }
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  async function handleClearAll() {
+    if (previewMode) {
+      setConversations([]);
+      setConfirmClearAll(false);
+      return;
+    }
+
+    setClearingAll(true);
+    try {
+      const response = await fetch("/api/conversations", { method: "DELETE" });
+      if (response.ok) {
+        setConversations([]);
+        setConfirmClearAll(false);
+      }
+    } finally {
+      setClearingAll(false);
     }
   }
 
@@ -54,6 +84,40 @@ export function HistoryList({ initialConversations }: HistoryListProps) {
 
   return (
     <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {!confirmClearAll ? (
+          <button
+            type="button"
+            onClick={() => setConfirmClearAll(true)}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#E8E2FA] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#5C567A] hover:border-[#D94A4A]/40 hover:text-[#D94A4A]"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear all history
+          </button>
+        ) : (
+          <div className="flex items-center gap-2 rounded-full border border-[#D94A4A]/30 bg-white px-3 py-1 text-xs">
+            <span className="font-semibold text-[#9B2C2C]">
+              Delete all {conversations.length} conversations?
+            </span>
+            <button
+              type="button"
+              disabled={clearingAll}
+              onClick={handleClearAll}
+              className="cursor-pointer font-bold text-[#D94A4A] hover:underline"
+            >
+              {clearingAll ? "Clearing..." : "Confirm"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmClearAll(false)}
+              className="cursor-pointer text-[#5C567A] hover:underline"
+            >
+              Cancel
+            </button>
+          </div>
+        )}
+      </div>
+
       {conversations.map((conv) => {
         const minutes = Math.max(1, Math.round(conv.durationSeconds / 60));
         const dateText = new Date(conv.createdAt).toLocaleDateString("en-US", {
@@ -97,7 +161,7 @@ export function HistoryList({ initialConversations }: HistoryListProps) {
 
               <div className="flex items-center gap-2">
                 <Link
-                  href={`/practice/${conv.id}`}
+                  href={previewMode ? `/practice/preview` : `/practice/${conv.id}`}
                   className="inline-flex items-center gap-1.5 rounded-full border border-[#DCD4F4] bg-white px-4 py-2 text-xs font-semibold text-[#1E1740] hover:bg-[#EFEBF9]"
                 >
                   {conv.status === "completed" ? "Open reflection" : "Resume"}
