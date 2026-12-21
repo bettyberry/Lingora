@@ -56,6 +56,30 @@ export async function getAuthenticatedContext() {
   return { supabase, user };
 }
 
+export async function ensureUserProfile(
+  supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,
+  userId: string,
+  preferredName?: string | null
+) {
+  const { data: existing } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (existing?.id) {
+    return;
+  }
+
+  await supabase.from("profiles").upsert(
+    {
+      id: userId,
+      preferred_name: preferredName ?? null,
+    },
+    { onConflict: "id" }
+  );
+}
+
 export function createServiceRoleSupabaseClient() {
   if (!isSupabaseConfigured() || !isServiceRoleConfigured()) {
     throw new Error("SUPABASE_SERVICE_ROLE_KEY is required for admin operations.");

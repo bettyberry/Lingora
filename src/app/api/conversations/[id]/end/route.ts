@@ -78,18 +78,21 @@ export async function POST(
 
     const { data: savedAssessment, error: assessErr } = await auth.supabase
       .from("assessments")
-      .insert({
-        conversation_id: conversationId,
-        user_id: auth.user.id,
-        what_went_well: feedback.whatWentWell,
-        important_mistakes: feedback.importantMistakes,
-        better_expressions: feedback.betterExpressions,
-        new_vocabulary: feedback.newVocabulary,
-        grammar_suggestions: feedback.grammarSuggestions,
-        recommended_next_activity: feedback.recommendedNextActivity,
-        encouragement_summary: feedback.encouragementSummary,
-        estimated_level_snapshot: feedback.estimatedLevelSnapshot,
-      })
+      .upsert(
+        {
+          conversation_id: conversationId,
+          user_id: auth.user.id,
+          what_went_well: feedback.whatWentWell,
+          important_mistakes: feedback.importantMistakes,
+          better_expressions: feedback.betterExpressions,
+          new_vocabulary: feedback.newVocabulary,
+          grammar_suggestions: feedback.grammarSuggestions,
+          recommended_next_activity: feedback.recommendedNextActivity,
+          encouragement_summary: feedback.encouragementSummary,
+          estimated_level_snapshot: feedback.estimatedLevelSnapshot,
+        },
+        { onConflict: "conversation_id" }
+      )
       .select("*")
       .single();
 

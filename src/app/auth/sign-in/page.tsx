@@ -80,7 +80,11 @@ function SignInForm() {
         return;
       }
 
-      router.push(nextPath.startsWith("/") ? nextPath : "/dashboard");
+      const safeNext =
+        nextPath.startsWith("/") && !nextPath.startsWith("//")
+          ? nextPath
+          : "/dashboard";
+      router.push(safeNext);
       router.refresh();
     } catch (err) {
       setServerError(

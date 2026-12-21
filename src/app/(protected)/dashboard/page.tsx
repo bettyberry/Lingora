@@ -111,12 +111,23 @@ export default async function DashboardPage() {
         getProgressSummary(auth.supabase, auth.user.id),
       ]);
 
-    if (!profile?.onboardingCompleted || !preferences) {
-      redirect("/onboarding");
+    if (profile) {
+      profileData = profile;
+    } else {
+      profileData = {
+        ...preview.profile,
+        id: auth.user.id,
+        preferredName:
+          typeof auth.user.user_metadata?.preferred_name === "string"
+            ? auth.user.user_metadata.preferred_name
+            : "friend",
+      };
     }
 
-    profileData = profile;
-    preferencesData = preferences;
+    if (preferences) {
+      preferencesData = preferences;
+    }
+
     scenarios = dbScenarios;
     recentConversations = dbConversations;
     progress = dbProgress;

@@ -56,8 +56,11 @@ export async function POST(request: Request) {
       );
 
     if (prefError) {
+      const hint = prefError.message?.includes("foreign key")
+        ? " Run supabase/migrations/0002_seed_catalog.sql in your Supabase SQL Editor first."
+        : "";
       return NextResponse.json(
-        { error: "Could not save your learning preferences." },
+        { error: `Could not save your learning preferences.${hint}` },
         { status: 500 }
       );
     }

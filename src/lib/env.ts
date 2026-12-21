@@ -7,7 +7,8 @@ export function isSupabaseConfigured(): boolean {
     url &&
       key &&
       !url.includes("your-project-id") &&
-      !key.includes("your-supabase-anon-key")
+      !key.includes("your-supabase-") &&
+      !key.startsWith("sb_secret_")
   );
 }
 

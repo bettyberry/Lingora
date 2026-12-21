@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUserVocabularyEntries } from "@/lib/data/queries";
-import { getAuthenticatedContext } from "@/lib/supabase/server";
+import { ensureUserProfile, getAuthenticatedContext } from "@/lib/supabase/server";
 import { saveVocabularySchema } from "@/lib/validation/schemas";
 
 export async function GET() {
@@ -32,12 +32,21 @@ export async function POST(request: Request) {
     const input = parsed.data;
     const normalizedTerm = input.term.trim();
 
+    await ensureUserProfile(
+      auth.supabase,
+      auth.user.id,
+      typeof auth.user.user_metadata?.preferred_name === "string"
+        ? auth.user.user_metadata.preferred_name
+        : null
+    );
+
     let vocabularyId: string | null = null;
     const { data: existingVocab } = await auth.supabase
       .from("vocabulary")
       .select("id")
       .eq("language_code", input.languageCode)
       .ilike("term", normalizedTerm)
+      .limit(1)
       .maybeSingle();
 
     if (existingVocab?.id) {

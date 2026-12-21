@@ -77,9 +77,11 @@ function mapPersona(row: Record<string, unknown>): AiPersona {
 
 function mapScenario(row: Record<string, unknown>): Scenario {
   const personaRaw = row.ai_personas as Record<string, unknown> | null | undefined;
+  const slug = String(row.slug ?? "");
+  const catalogFallback = DEFAULT_SCENARIOS.find((s) => s.slug === slug);
   return {
     id: String(row.id),
-    slug: String(row.slug),
+    slug,
     title: String(row.title),
     description: String(row.description),
     category: (row.category as Scenario["category"]) ?? "everyday",
@@ -89,6 +91,7 @@ function mapScenario(row: Record<string, unknown>): Scenario {
     persona: personaRaw ? mapPersona(personaRaw) : null,
     openingPrompt: String(row.opening_prompt),
     suggestedStarters: (row.suggested_starters as string[]) ?? [],
+    learningObjectives: catalogFallback?.learningObjectives ?? [],
     contextInstructions: String(row.context_instructions ?? ""),
     estimatedMinutes: Number(row.estimated_minutes ?? 10),
     sortOrder: Number(row.sort_order ?? 0),

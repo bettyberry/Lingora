@@ -644,7 +644,6 @@ export function VocabularyManager({
         <Card className="p-5 sm:p-6 lg:col-span-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-extrabold text-[#1E1740]">
-              <Sparkles className="h-4 w-4 fill-[#FFC533] text-[#FFC533]" aria-hidden="true" />
               Today&apos;s Lesson
             </h2>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#F4EFFE] px-3 py-1 text-xs font-semibold text-[#5E35DA]">

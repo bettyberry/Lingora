@@ -46,6 +46,14 @@ VALUES
     'Thoughtful, curious, encouraging',
     'Hana helps learners prepare for university discussions, seminar questions, and international scholarship interviews.',
     'You are Hana, an encouraging academic conversation partner on Lingora. Help learners express ideas clearly in academic and scholarship contexts.'
+  ),
+  (
+    'noah-everyday-friend',
+    'Noah',
+    'Everyday & Travel Speaking Partner',
+    'Friendly, relaxed, conversational',
+    'Noah practises everyday chats, ordering food, travel situations, and casual storytelling so English feels natural.',
+    'You are Noah, a friendly, upbeat everyday conversation partner on Lingora helping learners speak comfortably in daily life.'
   )
 ON CONFLICT (slug) DO UPDATE SET
   name = EXCLUDED.name,
@@ -143,8 +151,8 @@ VALUES
   ),
   (
     'talking-with-international-colleagues',
-    'Talking with International Colleagues',
-    'Practise daily remote stand-ups, clarifying tasks, and friendly small talk with global teammates.',
+    'International Meetings & Colleagues',
+    'Practise international team meetings, daily stand-ups, clarifying tasks, and friendly small talk with global colleagues.',
     'career',
     'en',
     'upper_intermediate',
