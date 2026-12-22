@@ -9,6 +9,7 @@ import {
   getProfileAndPreferences,
   getProgressSummary,
   getUserVocabularyEntries,
+  resolveUserDisplayName,
 } from "@/lib/data/queries";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getAuthenticatedContext } from "@/lib/supabase/server";
@@ -53,6 +54,10 @@ export default async function VocabularyPage() {
   let progress = getPreviewProgressSummary();
   const previewMode = !isSupabaseConfigured();
 
+  let displayName = resolveUserDisplayName({
+    profileName: profile.preferredName,
+  });
+
   if (!previewMode) {
     const auth = await getAuthenticatedContext();
     if (!auth) {
@@ -69,6 +74,11 @@ export default async function VocabularyPage() {
     if (dbPrefs) preferences = dbPrefs;
     entries = dbEntries;
     progress = dbProgress;
+    displayName = resolveUserDisplayName({
+      profileName: dbProfile?.preferredName,
+      metadataName: auth.user.user_metadata?.preferred_name,
+      email: auth.user.email,
+    });
   }
 
   const streakDays = computeStreakDays(progress.recentDailyProgress);
@@ -81,7 +91,7 @@ export default async function VocabularyPage() {
     <VocabularyManager
       initialEntries={entries}
       explanationLanguageCode={preferences?.explanationLanguageCode ?? "en"}
-      displayName={profile?.preferredName ?? "Alex"}
+      displayName={displayName}
       streakDays={streakDays}
       xpPoints={xpPoints}
       previewMode={previewMode}

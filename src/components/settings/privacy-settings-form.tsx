@@ -35,6 +35,11 @@ interface PrivacySettingsFormProps {
   aiModel: string;
   isExternalCloudAi: boolean;
   previewMode?: boolean;
+  onSaved?: (updated: {
+    preferredName: string;
+    proficiencyLevel: ProficiencyLevel;
+    explanationLanguageCode: "am" | "en";
+  }) => void;
 }
 
 export function PrivacySettingsForm({
@@ -50,6 +55,7 @@ export function PrivacySettingsForm({
   aiModel,
   isExternalCloudAi,
   previewMode = false,
+  onSaved,
 }: PrivacySettingsFormProps) {
   const router = useRouter();
   const [preferredName, setPreferredName] = useState(initialName);
@@ -97,6 +103,11 @@ export function PrivacySettingsForm({
 
     if (previewMode) {
       setSavedBanner(true);
+      onSaved?.({
+        preferredName,
+        proficiencyLevel,
+        explanationLanguageCode,
+      });
       return;
     }
 
@@ -122,6 +133,11 @@ export function PrivacySettingsForm({
       }
 
       setSavedBanner(true);
+      onSaved?.({
+        preferredName,
+        proficiencyLevel,
+        explanationLanguageCode,
+      });
       router.refresh();
     } catch {
       setError("Network error updating settings.");

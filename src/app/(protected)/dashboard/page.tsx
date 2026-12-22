@@ -28,6 +28,7 @@ import {
   getProgressSummary,
   getRecentConversations,
   getScenariosCatalog,
+  resolveUserDisplayName,
 } from "@/lib/data/queries";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getAuthenticatedContext } from "@/lib/supabase/server";
@@ -111,16 +112,22 @@ export default async function DashboardPage() {
         getProgressSummary(auth.supabase, auth.user.id),
       ]);
 
+    const resolvedName = resolveUserDisplayName({
+      profileName: profile?.preferredName,
+      metadataName: auth.user.user_metadata?.preferred_name,
+      email: auth.user.email,
+    });
+
     if (profile) {
-      profileData = profile;
+      profileData = {
+        ...profile,
+        preferredName: resolvedName,
+      };
     } else {
       profileData = {
         ...preview.profile,
         id: auth.user.id,
-        preferredName:
-          typeof auth.user.user_metadata?.preferred_name === "string"
-            ? auth.user.user_metadata.preferred_name
-            : "friend",
+        preferredName: resolvedName,
       };
     }
 
@@ -133,7 +140,9 @@ export default async function DashboardPage() {
     progress = dbProgress;
   }
 
-  const displayName = profileData.preferredName || "friend";
+  const displayName = resolveUserDisplayName({
+    profileName: profileData.preferredName,
+  });
   const targetLanguage = getLanguageName(preferencesData.targetLanguageCode);
   const explanationLanguage = getLanguageName(preferencesData.explanationLanguageCode);
   const currentLevel = formatLevelLabel(preferencesData.estimatedLevel);

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
-import { getProfileAndPreferences } from "@/lib/data/queries";
+import { getProfileAndPreferences, resolveUserDisplayName } from "@/lib/data/queries";
 import { getPreviewProfileAndPreferences } from "@/lib/data/preview-data";
 import { getAiProviderConfig, isSupabaseConfigured } from "@/lib/env";
 import { getAuthenticatedContext } from "@/lib/supabase/server";
@@ -28,9 +28,14 @@ export default async function ProtectedLayout({
   }
 
   const { profile } = await getProfileAndPreferences(auth.supabase, auth.user.id);
+  const displayName = resolveUserDisplayName({
+    profileName: profile?.preferredName,
+    metadataName: auth.user.user_metadata?.preferred_name,
+    email: auth.user.email,
+  });
 
   return (
-    <AppShell preferredName={profile?.preferredName} aiProviderLabel={aiConfig.label}>
+    <AppShell preferredName={displayName} aiProviderLabel={aiConfig.label}>
       {children}
     </AppShell>
   );

@@ -110,7 +110,7 @@ export default function SignUpPage() {
   return (
     <AuthSplitShell
       mode="sign-up"
-      title="Create your space 👋"
+      title="Create your space "
       subtitle="Practise calmly at your own pace"
     >
       {serverError ? (

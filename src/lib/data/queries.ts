@@ -155,6 +155,29 @@ function mapAssessment(row: Record<string, unknown>): Assessment {
   };
 }
 
+export function resolveUserDisplayName({
+  profileName,
+  metadataName,
+  email,
+  fallback = "friend",
+}: {
+  profileName?: string | null;
+  metadataName?: unknown;
+  email?: string | null;
+  fallback?: string;
+}): string {
+  const fromProfile = profileName?.trim();
+  if (fromProfile) return fromProfile;
+
+  const fromMeta = typeof metadataName === "string" ? metadataName.trim() : "";
+  if (fromMeta) return fromMeta;
+
+  const fromEmail = email?.split("@")[0]?.trim();
+  if (fromEmail) return fromEmail;
+
+  return fallback;
+}
+
 export async function getProfileAndPreferences(
   supabase: SupabaseClient,
   userId: string
