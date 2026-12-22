@@ -238,22 +238,24 @@ export default async function DashboardPage() {
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Left Column: Continue Learning + Daily Goal + 4 Action Tiles */}
         <div className="space-y-5 lg:col-span-8">
-          {/* Continue Learning Card with Scenic Right Fade */}
-          <div className="relative overflow-hidden rounded-[26px] border border-[#E8E2FA] bg-white p-6 shadow-[0_10px_30px_rgba(107,76,230,0.08)] sm:p-7">
+          {/* Continue Learning Card with Visible Scenic Landmarks */}
+          <div className="relative overflow-hidden rounded-[26px] border border-[#E8E2FA] bg-white shadow-[0_10px_30px_rgba(107,76,230,0.08)] sm:min-h-[196px]">
             <div
-              className="pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] sm:block"
+              className="pointer-events-none absolute inset-y-0 right-0 hidden w-[68%] sm:block"
               aria-hidden="true"
             >
               <Image
                 src="/images/lingora-landmarks.jpg"
-                alt=""
+                alt="Pastel landmarks illustration showing the Eiffel Tower, Big Ben, river, and bridge"
                 fill
-                className="object-cover object-center"
+                priority
+                sizes="(max-width: 1024px) 68vw, 520px"
+                className="object-cover object-[42%_60%]"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-white from-0% via-white/30 via-26% to-transparent to-52%" />
             </div>
 
-            <div className="relative z-10 max-w-md">
+            <div className="relative z-10 p-6 sm:max-w-[48%] sm:p-7">
               <h2 className="text-xl font-extrabold text-[#1E1740]">
                 Continue Learning
               </h2>
@@ -272,6 +274,18 @@ export default async function DashboardPage() {
                   previewMode={!isSupabaseConfigured()}
                 />
               </div>
+            </div>
+
+            <div className="relative h-36 w-full sm:hidden" aria-hidden="true">
+              <Image
+                src="/images/lingora-landmarks.jpg"
+                alt=""
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-[42%_62%]"
+              />
+              <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-white to-transparent" />
             </div>
           </div>
 
@@ -383,25 +397,14 @@ export default async function DashboardPage() {
       </div>
 
       {/* Interactive Chat Practice Preview Card with Peeking Owl */}
-      <section className="space-y-2 pt-2">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-extrabold text-[#1E1740]">
-              See how a Lingora chat feels
-            </h2>
-            <p className="text-xs text-[#5C567A]">
-              Toggle between Amharic and English gentle explanation notes.
-            </p>
-          </div>
-          <Link
-            href="/practice"
-            className="text-xs font-semibold text-[#653AE4] hover:underline"
-          >
-            Open practice →
-          </Link>
-        </div>
-
-        <SampleConversationPreview showMascot ctaHref="/practice" />
+      <section className="pt-1">
+        <SampleConversationPreview
+          showMascot
+          ctaHref="/practice"
+          heading="See how a Lingora chat feels"
+          subheading="Toggle between Amharic and English gentle explanation notes."
+          userInitials={initials}
+        />
       </section>
 
       {/* Full Scenario Path */}

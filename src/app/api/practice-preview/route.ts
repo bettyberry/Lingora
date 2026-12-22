@@ -58,8 +58,9 @@ export async function POST(request: Request) {
       DEFAULT_SCENARIOS[0]!;
 
     if (parsed.data.action === "reply") {
+      const { personaSlug } = parsed.data;
       const persona =
-        DEFAULT_PERSONAS.find((p) => p.slug === parsed.data.personaSlug) ??
+        DEFAULT_PERSONAS.find((p) => p.slug === personaSlug) ??
         scenario.persona ??
         DEFAULT_PERSONAS[0]!;
 

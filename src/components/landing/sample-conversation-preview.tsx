@@ -29,6 +29,7 @@ const PREVIEW_SCENARIOS: ReadonlyArray<{
   label: string;
   partnerName: string;
   partnerRole: string;
+  partnerAvatar: string;
   turns: PreviewTurn[];
 }> = [
   {
@@ -36,6 +37,7 @@ const PREVIEW_SCENARIOS: ReadonlyArray<{
     label: "Job Interview",
     partnerName: "Daniel",
     partnerRole: "Interview Partner",
+    partnerAvatar: "/images/avatars/daniel.svg",
     turns: [
       {
         role: "assistant",
@@ -62,6 +64,7 @@ const PREVIEW_SCENARIOS: ReadonlyArray<{
     label: "Everyday Conversation",
     partnerName: "Selam",
     partnerRole: "Conversation Partner",
+    partnerAvatar: "/images/avatars/selam.svg",
     turns: [
       {
         role: "assistant",
@@ -87,16 +90,27 @@ const PREVIEW_SCENARIOS: ReadonlyArray<{
 interface SampleConversationPreviewProps {
   showMascot?: boolean;
   ctaHref?: string;
+  heading?: string;
+  subheading?: string;
+  userAvatarSrc?: string;
+  userInitials?: string;
 }
 
 export function SampleConversationPreview({
   showMascot = false,
   ctaHref = "/practice",
+  heading,
+  subheading,
+  userAvatarSrc = "/images/avatars/profile-default.jpg",
+  userInitials = "Y",
 }: SampleConversationPreviewProps) {
   const [selectedId, setSelectedId] = useState<string>("interview");
   const [explanationLang, setExplanationLang] = useState<"en" | "am">("en");
   const [draft, setDraft] = useState("");
-  const [customReplies, setCustomReplies] = useState<Record<string, PreviewTurn[]>>({});
+  const [customReplies, setCustomReplies] = useState<
+    Record<string, PreviewTurn[]>
+  >({});
+  const [userAvatarError, setUserAvatarError] = useState(false);
 
   const active =
     PREVIEW_SCENARIOS.find((item) => item.id === selectedId) ??
@@ -129,41 +143,82 @@ export function SampleConversationPreview({
     setDraft("");
   }
 
+  const hasBanner = Boolean(heading || subheading || showMascot);
+
   return (
-    <div className="relative pt-4">
-      {showMascot ? (
+    <div className="relative overflow-hidden rounded-[28px] border border-[#E6DFFB] bg-gradient-to-br from-[#F4F0FE] via-[#FAF8FF] to-[#EDE6FD] p-3 shadow-[0_14px_38px_rgba(107,76,230,0.08)] sm:p-5">
+      {/* Soft decorative lavender clouds behind the owl */}
+      <div
+        className="pointer-events-none absolute -right-10 -top-10 h-44 w-72 rounded-full bg-[#E3D8FC]/65 blur-2xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute right-24 top-8 h-24 w-40 rounded-full bg-white/75 blur-lg"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute right-4 top-14 h-20 w-44 rounded-full bg-[#DDD0FC]/60 blur-md"
+        aria-hidden="true"
+      />
+
+      {/* Top Banner Heading + Peeking Lingora Owl */}
+      {hasBanner ? (
         <div
-          className="pointer-events-none absolute -top-9 right-6 z-20 hidden h-28 w-28 sm:block"
-          aria-hidden="true"
+          className={`relative flex items-end justify-between gap-4 px-2 ${
+            showMascot ? "min-h-[88px] pb-3 pt-2 sm:min-h-[104px] sm:px-3" : "pb-4 pt-1 sm:px-3"
+          }`}
         >
-          <Image
-            src="/images/lingora-owl-hero.png"
-            alt=""
-            fill
-            sizes="112px"
-            className="object-contain drop-shadow-[0_8px_16px_rgba(95,60,210,0.16)]"
-          />
+          <div className="relative z-10 max-w-xl pb-1">
+            {heading ? (
+              <h2 className="text-xl font-extrabold tracking-tight text-[#1E1740] sm:text-[26px]">
+                {heading}
+              </h2>
+            ) : null}
+            {subheading ? (
+              <p className="mt-1 text-xs text-[#5C567A] sm:text-sm">
+                {subheading}
+              </p>
+            ) : null}
+            <Link
+              href={ctaHref}
+              className="mt-2 inline-flex items-center text-xs font-semibold text-[#653AE4] hover:underline sm:hidden"
+            >
+              Open practice →
+            </Link>
+          </div>
+
+          {showMascot ? (
+            <div
+              className="pointer-events-none absolute -bottom-7 right-2 z-0 hidden h-36 w-36 sm:block md:right-8 md:h-40 md:w-40"
+              aria-hidden="true"
+            >
+              <Image
+                src="/images/lingora-owl-hero.png"
+                alt="Lingora owl mascot wearing headphones"
+                fill
+                sizes="160px"
+                className="object-contain object-bottom drop-shadow-[0_10px_20px_rgba(95,60,210,0.18)]"
+              />
+            </div>
+          ) : null}
         </div>
       ) : null}
 
-      <div className="relative overflow-hidden rounded-[28px] border border-[#E5DDF8] bg-white shadow-[0_14px_38px_rgba(107,76,230,0.09)]">
+      {/* Main White Chat Surface */}
+      <div className="relative z-10 overflow-hidden rounded-[24px] border border-[#E3DAF7] bg-white shadow-[0_12px_34px_rgba(101,58,228,0.09)]">
         {/* Top Scenario & Notes Toolbar */}
-        <div className="flex flex-col gap-4 border-b border-[#EFEBF9] bg-[#FAF8FF]/80 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-          <div>
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#653AE4]">
-              <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
-              Sample Conversation Experience
+        <div className="flex flex-col gap-3.5 border-b border-[#EFEBF9] bg-[#FAF9FF]/90 px-4 py-4 sm:px-6 xl:flex-row xl:items-center xl:justify-between">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5B37E5]">
+              <Headphones className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>Sample Conversation Experience</span>
             </div>
-            <h3 className="mt-0.5 text-lg font-extrabold text-[#1E1740]">
+            <h3 className="mt-0.5 text-lg font-extrabold tracking-tight text-[#1E1740]">
               {active.partnerName} · {active.partnerRole}
             </h3>
           </div>
 
-          <div
-            className={`flex flex-wrap items-center gap-2 ${
-              showMascot ? "sm:pr-24" : ""
-            }`}
-          >
+          <div className="flex flex-wrap items-center gap-2">
             {PREVIEW_SCENARIOS.map((item) => {
               const Icon = item.id === "interview" ? Briefcase : MessageCircle;
               const isSelected = active.id === item.id;
@@ -172,10 +227,10 @@ export function SampleConversationPreview({
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedId(item.id)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all ${
                     isSelected
-                      ? "bg-gradient-to-r from-[#653AE4] to-[#7448EC] text-white shadow-[0_4px_12px_rgba(101,58,228,0.25)]"
-                      : "bg-[#EFEBF9] text-[#432C9E] hover:bg-[#E5DDF7]"
+                      ? "bg-gradient-to-r from-[#5D36DC] to-[#7B52EF] text-white shadow-[0_6px_16px_rgba(101,58,228,0.28)]"
+                      : "border border-[#E5DDF7] bg-[#F2EEFC] text-[#3B2A7A] hover:bg-[#E7DFFB]"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -187,10 +242,10 @@ export function SampleConversationPreview({
             <button
               type="button"
               onClick={() => setExplanationLang("am")}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all ${
                 explanationLang === "am"
-                  ? "border-[#653AE4] bg-[#653AE4] text-white"
-                  : "border-[#E3DAF7] bg-white text-[#453E63] hover:bg-[#F4EFFE]"
+                  ? "border-[#5D36DC] bg-[#5D36DC] text-white shadow-[0_4px_12px_rgba(101,58,228,0.22)]"
+                  : "border-[#E3DAF7] bg-[#F8F6FE] text-[#3B2A7A] hover:bg-[#EFEBF9]"
               }`}
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
@@ -200,10 +255,10 @@ export function SampleConversationPreview({
             <button
               type="button"
               onClick={() => setExplanationLang("en")}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all ${
                 explanationLang === "en"
-                  ? "border-[#653AE4] bg-[#653AE4] text-white"
-                  : "border-[#E3DAF7] bg-white text-[#453E63] hover:bg-[#F4EFFE]"
+                  ? "border-[#5D36DC] bg-[#5D36DC] text-white shadow-[0_4px_12px_rgba(101,58,228,0.22)]"
+                  : "border-[#E3DAF7] bg-[#F8F6FE] text-[#3B2A7A] hover:bg-[#EFEBF9]"
               }`}
             >
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
@@ -213,7 +268,7 @@ export function SampleConversationPreview({
         </div>
 
         {/* Chat Bubbles */}
-        <div className="space-y-4 px-5 py-5 sm:px-7">
+        <div className="space-y-5 px-4 py-6 sm:px-7">
           {turns.map((turn, index) => {
             const isUser = turn.role === "user";
             return (
@@ -222,52 +277,64 @@ export function SampleConversationPreview({
                 className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`flex max-w-2xl items-end gap-2.5 ${
+                  className={`flex max-w-2xl items-end gap-3 ${
                     isUser ? "flex-row-reverse" : "flex-row"
                   }`}
                 >
                   {/* Avatar */}
                   {isUser ? (
-                    <div className="relative h-9 w-9 shrink-0">
-                      <div className="relative h-9 w-9 overflow-hidden rounded-full border border-[#DCD4F6] bg-[#DFD3FC]">
-                        <Image
-                          src="/images/testimonial-sarah.svg"
-                          alt=""
-                          fill
-                          unoptimized
-                          className="object-cover"
+                    <div className="relative h-11 w-11 shrink-0">
+                      {!userAvatarError ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={userAvatarSrc}
+                          alt="Your profile picture"
+                          onError={() => setUserAvatarError(true)}
+                          className="h-11 w-11 rounded-full border-2 border-[#E6DFFB] bg-[#EFEBF9] object-cover object-top"
                         />
-                      </div>
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#653AE4] to-[#8C6FF7] text-sm font-bold text-white"
+                        >
+                          {userInitials}
+                        </span>
+                      )}
                       <span
-                        className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500"
+                        className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"
                         aria-hidden="true"
                       />
                     </div>
                   ) : (
-                    <div
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#DCD4F6] bg-[#EFEBF9] text-xs font-extrabold text-[#5B35D5]"
-                      aria-hidden="true"
-                    >
-                      {active.partnerName[0]}
+                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-[#E6DFFB] bg-[#EFEBF9]">
+                      <Image
+                        src={active.partnerAvatar}
+                        alt={active.partnerName}
+                        fill
+                        unoptimized
+                        className="object-cover"
+                      />
                     </div>
                   )}
 
                   {/* Label + Bubble + Audio Trigger */}
-                  <div className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}>
-                    <span className="mb-1 px-1 text-[11px] font-semibold text-[#5C567A]">
+                  <div
+                    className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
+                  >
+                    <span className="mb-1 px-1 text-xs font-bold text-[#4A3599]">
                       {isUser ? "You (Learner)" : active.partnerName}
                     </span>
 
                     <div
-                      className={`flex items-center gap-2 ${
+                      className={`flex items-center gap-2.5 ${
                         isUser ? "flex-row-reverse" : "flex-row"
                       }`}
                     >
                       <div
-                        className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                        className={`rounded-2xl px-5 py-3.5 text-sm leading-relaxed ${
                           isUser
-                            ? "rounded-br-xs bg-gradient-to-r from-[#653AE4] to-[#7B52EF] text-white shadow-[0_6px_16px_rgba(101,58,228,0.22)]"
-                            : "rounded-bl-xs bg-[#EFEBF9] text-[#1E1740]"
+                            ? "rounded-tr-xs bg-gradient-to-r from-[#5D36DC] to-[#7B52EF] text-white shadow-[0_8px_20px_rgba(101,58,228,0.24)]"
+                            : "rounded-tl-xs bg-[#EEE9FC] text-[#1E1740]"
                         }`}
                       >
                         {turn.text}
@@ -277,25 +344,24 @@ export function SampleConversationPreview({
                         type="button"
                         onClick={() => handleSpeak(turn.text)}
                         aria-label={`Listen to ${isUser ? "your" : active.partnerName}'s message`}
-                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F4EFFE] text-[#653AE4] transition-colors hover:bg-[#E7DDFC]"
+                        className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F1ECFC] text-[#653AE4] transition-colors hover:bg-[#E5DCFC]"
                       >
-                        <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Volume2 className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
                 </div>
 
                 {!isUser &&
-                (turn.gentleCorrection || turn.explanationEn || turn.explanationAm) ? (
-                  <div className="ml-11 mt-2 max-w-xl rounded-2xl border border-[#E5DDF8] bg-[#FAF9FF] px-4 py-2.5 text-xs leading-relaxed text-[#432C9E]">
+                (turn.gentleCorrection ||
+                  turn.explanationEn ||
+                  turn.explanationAm) ? (
+                  <div className="ml-14 mt-2.5 max-w-xl rounded-2xl border border-[#E5DDF8] bg-[#FAF8FF] px-4 py-2.5 text-xs leading-relaxed text-[#432C9E]">
                     {turn.gentleCorrection ? (
                       <p className="font-semibold">{turn.gentleCorrection}</p>
                     ) : null}
                     <p className="mt-1 flex items-start gap-1.5 text-[#5C567A]">
-                      <Sparkles
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#653AE4]"
-                        aria-hidden="true"
-                      />
+                      
                       <span>
                         {explanationLang === "am"
                           ? turn.explanationAm
@@ -312,13 +378,13 @@ export function SampleConversationPreview({
         {/* Bottom Interactive Preview Composer Bar */}
         <form
           onSubmit={handlePreviewSend}
-          className="border-t border-[#EFEBF9] bg-[#FDFCFE] px-4 py-3 sm:px-6"
+          className="border-t border-[#EFEBF9] bg-[#FDFCFE] px-4 py-3.5 sm:px-6"
         >
-          <div className="flex items-center gap-2 rounded-full border border-[#E5DDF8] bg-white p-1.5 shadow-[0_2px_10px_rgba(107,76,230,0.04)]">
+          <div className="flex items-center gap-2.5 rounded-full border border-[#E4DCF7] bg-[#F6F3FC] p-1.5 shadow-[inset_0_1px_2px_rgba(101,58,228,0.04)]">
             <Link
               href={ctaHref}
-              aria-label="Open full conversation practice"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#653AE4] to-[#7D5FF0] text-white shadow-xs transition-transform hover:scale-105"
+              aria-label="Open full voice conversation practice"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#5D36DC] to-[#7B52EF] text-white shadow-[0_4px_12px_rgba(101,58,228,0.3)] transition-transform hover:scale-105"
             >
               <Mic className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -327,7 +393,7 @@ export function SampleConversationPreview({
               type="text"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Type your response or try a reply..."
+              placeholder="Type your response or speak..."
               aria-label="Preview response input"
               className="min-w-0 flex-1 bg-transparent px-2 text-sm text-[#1E1740] placeholder:text-[#8E87AB] focus:outline-none"
             />
@@ -335,7 +401,7 @@ export function SampleConversationPreview({
             <Link
               href={ctaHref}
               aria-label="Switch to full AI practice"
-              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#5C567A] hover:bg-[#F4EFFE] hover:text-[#653AE4] sm:flex"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#5B37E5] transition-colors hover:bg-[#EAE3FC] sm:flex"
             >
               <Keyboard className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -343,7 +409,7 @@ export function SampleConversationPreview({
             <button
               type="submit"
               aria-label="Send preview message"
-              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-r from-[#653AE4] to-[#7D5FF0] text-white shadow-xs transition-transform hover:scale-105"
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#5D36DC] to-[#7B52EF] text-white shadow-[0_4px_12px_rgba(101,58,228,0.28)] transition-transform hover:scale-105"
             >
               <Send className="h-4 w-4" aria-hidden="true" />
             </button>

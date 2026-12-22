@@ -1039,10 +1039,7 @@ export function ConversationWorkspace({
                     ) : null}
                     {msg.explanationNote ? (
                       <p className="mt-1 flex items-start gap-1.5 text-[#5C567A]">
-                        <Sparkles
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6B4CE6]"
-                          aria-hidden="true"
-                        />
+                        
                         <span>{msg.explanationNote}</span>
                       </p>
                     ) : null}
