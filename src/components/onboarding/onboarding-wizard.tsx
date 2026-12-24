@@ -149,8 +149,8 @@ export function OnboardingWizard({
       <div className="mx-auto max-w-xl">
         <Card className="overflow-hidden rounded-[28px] p-0">
           <div className="p-6 sm:p-8">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex flex-1 items-center gap-1.5 max-w-[160px]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-1 items-center gap-1.5 min-w-[120px] max-w-[160px]">
                 {[0, 1, 2, 3].map((idx) => (
                   <div
                     key={idx}
@@ -179,7 +179,7 @@ export function OnboardingWizard({
 
             {step === 0 ? (
               <div className="mt-4 space-y-5">
-                <h1 className="text-3xl font-bold text-[#1E1740]">
+                <h1 className="text-2xl font-bold text-[#1E1740] sm:text-3xl">
                   What should we call you?
                 </h1>
                 <label htmlFor="preferred-name" className="sr-only">
@@ -199,7 +199,7 @@ export function OnboardingWizard({
             {step === 1 ? (
               <div className="mt-4 space-y-6">
                 <div>
-                  <h1 className="text-3xl font-bold text-[#1E1740]">
+                  <h1 className="text-2xl font-bold text-[#1E1740] sm:text-3xl">
                     What languages would you like to use?
                   </h1>
                   <p className="mt-1.5 text-sm text-[#5C567A]">
@@ -225,7 +225,7 @@ export function OnboardingWizard({
                               setExplanationLanguageCode(lang.code);
                             }
                           }}
-                          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors ${
+                          className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold transition-colors sm:px-3.5 sm:text-sm ${
                             !enabled
                               ? "cursor-not-allowed border-[#E8E2FA] bg-[#FAF9FF] text-[#8E87AB] opacity-70"
                               : selected
@@ -283,7 +283,7 @@ export function OnboardingWizard({
             {step === 2 ? (
               <div className="mt-4 space-y-5">
                 <div>
-                  <h1 className="text-3xl font-bold text-[#1E1740]">
+                  <h1 className="text-2xl font-bold text-[#1E1740] sm:text-3xl">
                     Your comfort level
                   </h1>
                   <p className="mt-1.5 text-sm text-[#5C567A]">
@@ -327,7 +327,7 @@ export function OnboardingWizard({
             {step === 3 ? (
               <div className="mt-4 space-y-5">
                 <div>
-                  <h1 className="text-3xl font-bold text-[#1E1740]">
+                  <h1 className="text-2xl font-bold text-[#1E1740] sm:text-3xl">
                     What brings you to Lingora?
                   </h1>
                   <p className="mt-1 text-sm text-[#5C567A]">

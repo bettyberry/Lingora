@@ -64,8 +64,8 @@ function mapPersona(row: Record<string, unknown>): AiPersona {
     avatarUrl:
       fallback?.avatarUrl ??
       (inferredGender === "boy"
-        ? "/images/avatars/daniel.svg"
-        : "/images/avatars/selam.svg"),
+        ? "/images/avatars/daniel.jpg"
+        : "/images/avatars/selam.jpg"),
     roleTitle: String(row.role_title ?? fallback?.roleTitle ?? ""),
     tone: String(row.tone ?? fallback?.tone ?? ""),
     bio: String(row.bio ?? fallback?.bio ?? ""),

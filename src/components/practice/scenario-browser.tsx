@@ -272,7 +272,7 @@ export function ScenarioBrowser({
           </div>
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {DEFAULT_PERSONAS.map((persona) => {
             const isSelected = selectedPersonaSlug === persona.slug;
             return (
@@ -280,7 +280,7 @@ export function ScenarioBrowser({
                 key={persona.slug}
                 type="button"
                 onClick={() => setSelectedPersonaSlug(persona.slug)}
-                className={`flex cursor-pointer flex-col items-center rounded-2xl border p-4 text-center transition-all ${
+                className={`flex cursor-pointer flex-col items-center rounded-2xl border p-3 text-center transition-all sm:p-4 ${
                   isSelected
                     ? "border-[#653AE4] bg-[#F4EFFE] shadow-[0_6px_18px_rgba(101,58,228,0.14)]"
                     : "border-[#E6E0F8] bg-[#FAF9FF] hover:bg-white"
@@ -464,7 +464,7 @@ export function ScenarioBrowser({
             </button>
 
             {moreOpen ? (
-              <div className="absolute right-0 z-20 mt-2 w-48 rounded-2xl border border-[#E6E0F8] bg-white p-1.5 shadow-[0_12px_32px_rgba(30,23,64,0.12)]">
+              <div className="absolute left-0 z-20 mt-2 w-48 rounded-2xl border border-[#E6E0F8] bg-white p-1.5 shadow-[0_12px_32px_rgba(30,23,64,0.12)] sm:left-auto sm:right-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -524,7 +524,7 @@ export function ScenarioBrowser({
             </button>
           </Card>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
             {filtered.map((scenario) => {
               const isFavorite = favorites.includes(scenario.slug);
               const imageSrc = brokenImages[scenario.slug]

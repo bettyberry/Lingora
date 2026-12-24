@@ -139,7 +139,7 @@ export function AvatarStage({
     : "Ready to talk";
 
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-[#DDD2FA] bg-gradient-to-br from-[#F3ECFF] via-[#ECE2FD] to-[#E3D5FC] p-5 shadow-[0_14px_38px_rgba(107,76,230,0.12)] sm:p-6">
+    <div className="relative overflow-hidden rounded-[28px] border border-[#DDD2FA] bg-gradient-to-br from-[#F3ECFF] via-[#ECE2FD] to-[#E3D5FC] p-4 shadow-[0_14px_38px_rgba(107,76,230,0.12)] sm:p-6">
       {/* Top Call Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -185,7 +185,7 @@ export function AvatarStage({
       {/* Main Call Stage */}
       <div className="relative mt-5 flex flex-col items-center text-center">
         {/* Animated Avatar Ring */}
-        <div className="relative flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40">
+        <div className="relative flex h-28 w-28 items-center justify-center sm:h-40 sm:w-40">
           {isSpeaking ? (
             <>
               <span
@@ -205,7 +205,7 @@ export function AvatarStage({
           ) : null}
 
           <div
-            className={`relative h-32 w-32 overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_12px_30px_rgba(95,60,210,0.2)] transition-transform duration-300 sm:h-36 sm:w-36 ${
+            className={`relative h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_12px_30px_rgba(95,60,210,0.2)] transition-transform duration-300 sm:h-36 sm:w-36 ${
               isSpeaking ? "scale-[1.03]" : ""
             }`}
           >

@@ -75,10 +75,10 @@ export default async function LandingPage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {auth ? (
-              <LinkButton href="/dashboard" size="sm">
-                Open dashboard
+              <LinkButton href="/auth/sign-in" size="sm" className="px-3.5 sm:px-5">
+                Sign in
               </LinkButton>
             ) : (
               <>
@@ -86,11 +86,11 @@ export default async function LandingPage() {
                   href="/auth/sign-in"
                   variant="outline"
                   size="sm"
-                  className="border-[#E5DDF9] bg-white/85 px-5"
+                  className="border-[#E5DDF9] bg-white/85 px-3.5 sm:px-5"
                 >
                   Log in
                 </LinkButton>
-                <LinkButton href="/auth/sign-up" size="sm" className="px-5">
+                <LinkButton href="/auth/sign-up" size="sm" className="px-3.5 sm:px-5">
                   Get Started
                 </LinkButton>
               </>
@@ -105,7 +105,7 @@ export default async function LandingPage() {
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
             <div className="grid items-center gap-6 lg:grid-cols-12">
               <div className="relative z-10 py-4 lg:col-span-6 lg:py-8">
-                <h1 className="text-5xl font-extrabold leading-[1.02] tracking-tight text-[#1E1740] sm:text-[60px] lg:text-[66px]">
+                <h1 className="text-[40px] font-extrabold leading-[1.04] tracking-tight text-[#1E1740] sm:text-[58px] lg:text-[66px]">
                   Learn
                   <br />
                   Languages
@@ -134,7 +134,7 @@ export default async function LandingPage() {
 
                 <p className="mt-2.5 max-w-md text-base leading-relaxed text-[#4E476E]">
                   Your friendly AI language tutor for real conversations, confidence,
-                  and finding your voice—one conversation at a time.
+                  and finding your voice one conversation at a time.
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-5">
@@ -155,13 +155,13 @@ export default async function LandingPage() {
               </div>
 
               <div className="lg:col-span-6">
-                <div className="relative mx-auto h-[350px] w-full max-w-[540px] sm:h-[450px] lg:-mr-6">
+                <div className="relative mx-auto h-[260px] w-full max-w-[540px] sm:h-[390px] lg:-mr-6 lg:h-[450px]">
                   <Image
                     src="/images/lingora-owl-hero.png"
                     alt="Friendly purple Lingora owl mascot wearing headphones on a leafy branch"
                     fill
                     priority
-                    className="object-contain object-right"
+                    className="object-contain object-center lg:object-right"
                   />
                 </div>
               </div>
@@ -276,11 +276,11 @@ export default async function LandingPage() {
           {/* Purple Gradient Testimonial & CTA Banner */}
           <div
             id="testimonial"
-            className="relative mt-8 flex flex-col items-center justify-between gap-6 overflow-hidden rounded-[28px] bg-gradient-to-r from-[#5D36D6] via-[#6B45E6] to-[#876AF6] px-7 py-6 text-white shadow-[0_16px_40px_rgba(107,76,230,0.28)] sm:flex-row sm:px-9 sm:py-7"
+            className="relative mt-8 flex flex-col items-center justify-between gap-6 overflow-hidden rounded-[28px] bg-gradient-to-r from-[#5D36D6] via-[#6B45E6] to-[#876AF6] px-5 py-6 text-white shadow-[0_16px_40px_rgba(107,76,230,0.28)] sm:flex-row sm:px-9 sm:py-7"
           >
             {/* Soft botanical leaves at bottom-right matching reference */}
             <svg
-              className="pointer-events-none -bottom-1 right-2 absolute h-24 w-24 opacity-90"
+              className="pointer-events-none absolute -bottom-1 right-2 hidden h-24 w-24 opacity-90 sm:block"
               viewBox="0 0 110 110"
               fill="none"
               aria-hidden="true"

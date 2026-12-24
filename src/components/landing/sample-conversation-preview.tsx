@@ -37,7 +37,7 @@ const PREVIEW_SCENARIOS: ReadonlyArray<{
     label: "Job Interview",
     partnerName: "Daniel",
     partnerRole: "Interview Partner",
-    partnerAvatar: "/images/avatars/daniel.svg",
+    partnerAvatar: "/images/avatars/daniel.jpg",
     turns: [
       {
         role: "assistant",
@@ -64,7 +64,7 @@ const PREVIEW_SCENARIOS: ReadonlyArray<{
     label: "Everyday Conversation",
     partnerName: "Selam",
     partnerRole: "Conversation Partner",
-    partnerAvatar: "/images/avatars/selam.svg",
+    partnerAvatar: "/images/avatars/selam.jpg",
     turns: [
       {
         role: "assistant",
@@ -277,36 +277,36 @@ export function SampleConversationPreview({
                 className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`flex max-w-2xl items-end gap-3 ${
+                  className={`flex max-w-[96%] items-end gap-2 sm:max-w-2xl sm:gap-3 ${
                     isUser ? "flex-row-reverse" : "flex-row"
                   }`}
                 >
                   {/* Avatar */}
                   {isUser ? (
-                    <div className="relative h-11 w-11 shrink-0">
+                    <div className="relative h-9 w-9 shrink-0 sm:h-11 sm:w-11">
                       {!userAvatarError ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={userAvatarSrc}
                           alt="Your profile picture"
                           onError={() => setUserAvatarError(true)}
-                          className="h-11 w-11 rounded-full border-2 border-[#E6DFFB] bg-[#EFEBF9] object-cover object-top"
+                          className="h-9 w-9 rounded-full border-2 border-[#E6DFFB] bg-[#EFEBF9] object-cover object-top sm:h-11 sm:w-11"
                         />
                       ) : (
                         <span
                           aria-hidden="true"
-                          className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#653AE4] to-[#8C6FF7] text-sm font-bold text-white"
+                          className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#653AE4] to-[#8C6FF7] text-xs font-bold text-white sm:h-11 sm:w-11 sm:text-sm"
                         >
                           {userInitials}
                         </span>
                       )}
                       <span
-                        className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500"
+                        className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500 sm:h-3 sm:w-3"
                         aria-hidden="true"
                       />
                     </div>
                   ) : (
-                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-[#E6DFFB] bg-[#EFEBF9]">
+                    <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-[#E6DFFB] bg-[#EFEBF9] sm:h-11 sm:w-11">
                       <Image
                         src={active.partnerAvatar}
                         alt={active.partnerName}
@@ -319,19 +319,19 @@ export function SampleConversationPreview({
 
                   {/* Label + Bubble + Audio Trigger */}
                   <div
-                    className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
+                    className={`flex min-w-0 flex-col ${isUser ? "items-end" : "items-start"}`}
                   >
                     <span className="mb-1 px-1 text-xs font-bold text-[#4A3599]">
                       {isUser ? "You (Learner)" : active.partnerName}
                     </span>
 
                     <div
-                      className={`flex items-center gap-2.5 ${
+                      className={`flex min-w-0 items-center gap-1.5 sm:gap-2.5 ${
                         isUser ? "flex-row-reverse" : "flex-row"
                       }`}
                     >
                       <div
-                        className={`rounded-2xl px-5 py-3.5 text-sm leading-relaxed ${
+                        className={`min-w-0 break-words rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed sm:px-5 sm:py-3.5 sm:text-sm ${
                           isUser
                             ? "rounded-tr-xs bg-gradient-to-r from-[#5D36DC] to-[#7B52EF] text-white shadow-[0_8px_20px_rgba(101,58,228,0.24)]"
                             : "rounded-tl-xs bg-[#EEE9FC] text-[#1E1740]"
@@ -344,9 +344,9 @@ export function SampleConversationPreview({
                         type="button"
                         onClick={() => handleSpeak(turn.text)}
                         aria-label={`Listen to ${isUser ? "your" : active.partnerName}'s message`}
-                        className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F1ECFC] text-[#653AE4] transition-colors hover:bg-[#E5DCFC]"
+                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F1ECFC] text-[#653AE4] transition-colors hover:bg-[#E5DCFC] sm:h-9 sm:w-9"
                       >
-                        <Volume2 className="h-4 w-4" aria-hidden="true" />
+                        <Volume2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -356,7 +356,7 @@ export function SampleConversationPreview({
                 (turn.gentleCorrection ||
                   turn.explanationEn ||
                   turn.explanationAm) ? (
-                  <div className="ml-14 mt-2.5 max-w-xl rounded-2xl border border-[#E5DDF8] bg-[#FAF8FF] px-4 py-2.5 text-xs leading-relaxed text-[#432C9E]">
+                  <div className="ml-0 mt-2.5 w-full max-w-xl rounded-2xl border border-[#E5DDF8] bg-[#FAF8FF] px-3.5 py-2.5 text-xs leading-relaxed text-[#432C9E] sm:ml-14 sm:w-auto sm:px-4">
                     {turn.gentleCorrection ? (
                       <p className="font-semibold">{turn.gentleCorrection}</p>
                     ) : null}

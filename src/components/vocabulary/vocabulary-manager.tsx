@@ -408,7 +408,7 @@ export function VocabularyManager({
     <div className="space-y-6">
       {/* Top Search & Gamified Stats Header Bar */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative w-full flex-1 sm:max-w-sm">
           <Search
             className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#653AE4]"
             aria-hidden="true"
@@ -631,7 +631,7 @@ export function VocabularyManager({
           variant="outline"
           size="sm"
           onClick={() => setShowAddForm((prev) => !prev)}
-          className="ml-auto"
+          className="sm:ml-auto"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Add word
@@ -709,7 +709,7 @@ export function VocabularyManager({
             </button>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             {VOCABULARY_CATEGORY_LESSONS.map((cat) => {
               const isSelected = selectedCategoryId === cat.id;
               return (
@@ -846,7 +846,7 @@ export function VocabularyManager({
             </button>
           </div>
 
-          <div className="relative mt-4 h-36 w-36 shrink-0 self-end sm:mt-0 sm:h-40 sm:w-40">
+          <div className="relative mt-4 h-28 w-28 shrink-0 self-center sm:mt-0 sm:h-40 sm:w-40 sm:self-end">
             <Image
               src="/images/lingora-owl-hero.png"
               alt=""
@@ -1323,7 +1323,7 @@ export function VocabularyManager({
           <div className="space-y-4">
             {featuredEntry ? (
               <Card className="rounded-[26px] p-6 sm:p-7">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-start gap-4">
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EFEBF9] text-[#6B4CE6]">
                       <BookOpen className="h-6 w-6" aria-hidden="true" />

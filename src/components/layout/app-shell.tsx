@@ -112,7 +112,7 @@ export function AppShell({
       </aside>
 
       {/* Main Content Canvas */}
-      <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-0">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip pb-24 md:pb-0">
         {/* Mobile Top Header */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E8E2FA] bg-[#F6F4FF]/95 px-4 py-3 backdrop-blur-xs md:hidden">
           <BrandMark href="/dashboard" size="sm" />
@@ -138,19 +138,32 @@ export function AppShell({
             className="border-b border-[#E8E2FA] bg-white px-4 py-3 md:hidden"
           >
             <div className="flex flex-col gap-1">
-              <Link
-                href="/settings"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-[#432C9E] hover:bg-[#F6F4FF]"
-              >
-                <Settings className="h-4 w-4" aria-hidden="true" />
-                Privacy &amp; Settings
-              </Link>
+              {NAV_ITEMS.map((item) => {
+                const active =
+                  pathname === item.href ||
+                  (item.href !== "/dashboard" && pathname.startsWith(item.href));
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold ${
+                      active
+                        ? "bg-[#EFEBF9] text-[#432C9E]"
+                        : "text-[#432C9E] hover:bg-[#F6F4FF]"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    {item.label}
+                  </Link>
+                );
+              })}
               <button
                 type="button"
                 onClick={handleSignOut}
                 disabled={signingOut}
-                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-semibold text-[#432C9E] hover:bg-[#F6F4FF] cursor-pointer"
+                className="mt-1 flex items-center gap-2.5 rounded-xl border-t border-[#F1ECFA] px-3 py-2.5 text-left text-sm font-semibold text-[#432C9E] hover:bg-[#F6F4FF] cursor-pointer"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 {signingOut ? "Signing out..." : "Sign out"}
@@ -167,9 +180,9 @@ export function AppShell({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile quick navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#E8E2FA] bg-white px-2 py-1.5 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[#E8E2FA] bg-white/95 px-1.5 py-1.5 backdrop-blur-xs md:hidden"
       >
-        {NAV_ITEMS.slice(0, 4).map((item) => {
+        {NAV_ITEMS.map((item) => {
           const active =
             pathname === item.href ||
             (item.href !== "/dashboard" && pathname.startsWith(item.href));
@@ -178,12 +191,12 @@ export function AppShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-semibold ${
+              className={`flex min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 text-[10px] font-semibold sm:text-[11px] ${
                 active ? "bg-[#EFEBF9] text-[#6B4CE6]" : "text-[#5C567A]"
               }`}
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
-              <span>{item.label}</span>
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">{item.label}</span>
             </Link>
           );
         })}

@@ -52,7 +52,7 @@ export function AuthSplitShell({
 
         <div className="relative grid w-full overflow-hidden rounded-[30px] border-[1.5px] border-white/85 bg-gradient-to-b from-[#F4EDFF] via-[#ECE2FD] to-[#E7DAFC] shadow-[0_24px_64px_rgba(105,70,225,0.18)] md:grid-cols-[46fr_54fr]">
           {/* Left Illustration Panel */}
-          <div className="relative flex flex-col items-center justify-center gap-6 overflow-hidden px-5 py-7 text-center sm:px-7 sm:py-8">
+          <div className="relative flex flex-col items-center justify-center gap-4 overflow-hidden px-5 py-5 text-center sm:gap-6 sm:px-7 sm:py-8">
             {/* Soft dreamy cloud highlights */}
             <div
               className="pointer-events-none -left-10 -top-8 absolute h-40 w-40 rounded-full bg-white/35 blur-xl"
@@ -106,7 +106,7 @@ export function AuthSplitShell({
 
             {/* Central Owl Mascot matching landing page avatar */}
             <div className="relative z-10 flex w-full items-center justify-center">
-              <div className="relative h-[205px] w-full max-w-[270px] sm:h-[235px] sm:max-w-[295px]">
+              <div className="relative h-[150px] w-full max-w-[220px] sm:h-[225px] sm:max-w-[295px]">
                 <Image
                   src="/images/lingora-owl-hero.png"
                   alt="Friendly purple Lingora owl mascot wearing headphones on a leafy branch"
@@ -169,7 +169,7 @@ export function AuthSplitShell({
             </div>
 
             {/* Bottom-right globe + dashed trail + paper airplane */}
-            <AuthCornerGlobeIllustration className="pointer-events-none absolute bottom-0 right-4 h-[60px] w-[140px] sm:right-6" />
+            <AuthCornerGlobeIllustration className="pointer-events-none absolute bottom-0 right-4 hidden h-[60px] w-[140px] sm:right-6 sm:block" />
           </div>
         </div>
       </div>

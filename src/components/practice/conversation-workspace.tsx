@@ -721,10 +721,10 @@ export function ConversationWorkspace({
       {/* Header with Live Session Controls */}
       <Card className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/practice"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6E0F8] bg-[#FAF9FF] text-[#432C9E] hover:bg-[#EFEBF9]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E6E0F8] bg-[#FAF9FF] text-[#432C9E] hover:bg-[#EFEBF9]"
               aria-label="Back to scenarios"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -741,9 +741,9 @@ export function ConversationWorkspace({
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-base font-bold text-[#1E1740]">
+                <h1 className="truncate text-base font-bold text-[#1E1740]">
                   {conversation.title}
                 </h1>
                 <span className="rounded-full bg-[#EFEBF9] px-2.5 py-0.5 text-[11px] font-semibold text-[#432C9E]">
@@ -1006,7 +1006,7 @@ export function ConversationWorkspace({
                   )}
 
                   <div
-                    className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                    className={`min-w-0 break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed sm:px-4 sm:py-3 ${
                       isUser
                         ? "rounded-br-xs bg-gradient-to-r from-[#6B4CE6] to-[#7D5FF0] text-white shadow-xs"
                         : "rounded-bl-xs bg-[#EFEBF9] text-[#1E1740]"
@@ -1033,7 +1033,7 @@ export function ConversationWorkspace({
                 </div>
 
                 {!isUser && (msg.gentleCorrection || msg.explanationNote) ? (
-                  <div className="ml-10 mt-2 max-w-[85%] rounded-2xl border border-[#DDD4F6] bg-[#FAF9FF] px-3.5 py-2.5 text-xs leading-relaxed text-[#432C9E]">
+                  <div className="ml-0 mt-2 w-full max-w-full rounded-2xl border border-[#DDD4F6] bg-[#FAF9FF] px-3.5 py-2.5 text-xs leading-relaxed text-[#432C9E] sm:ml-10 sm:w-auto sm:max-w-[85%]">
                     {msg.gentleCorrection ? (
                       <p className="font-semibold">{msg.gentleCorrection}</p>
                     ) : null}

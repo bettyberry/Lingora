@@ -333,7 +333,7 @@ export function ProfileSettingsView({
       {/* Profile Summary Card */}
       <Card className="p-6 sm:p-7">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-5">
+          <div className="flex min-w-0 items-center gap-4 sm:gap-5">
             <div className="shrink-0 rounded-full border-4 border-[#F3EFFF] bg-[#FAF9FF] shadow-[0_6px_20px_rgba(107,76,230,0.10)]">
               {renderAvatar("h-20 w-20 sm:h-24 sm:w-24", "text-2xl")}
             </div>
@@ -358,7 +358,7 @@ export function ProfileSettingsView({
           <button
             type="button"
             onClick={() => setEditOpen(true)}
-            className={buttonClasses("outline", "md", "shrink-0")}
+            className={buttonClasses("outline", "md", "w-full shrink-0 sm:w-auto")}
           >
             Edit Profile
           </button>
@@ -632,7 +632,7 @@ export function ProfileSettingsView({
             }
           }}
         >
-          <div className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[28px] border border-[#E6E0F8] bg-[#F6F4FF] p-5 shadow-[0_24px_64px_rgba(30,23,64,0.28)] sm:p-7">
+          <div className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[28px] border border-[#E6E0F8] bg-[#F6F4FF] p-4 shadow-[0_24px_64px_rgba(30,23,64,0.28)] sm:p-7">
             <div className="mb-5 flex items-center justify-between gap-4">
               <div>
                 <h2

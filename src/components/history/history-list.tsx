@@ -95,7 +95,7 @@ export function HistoryList({
             Clear all history
           </button>
         ) : (
-          <div className="flex items-center gap-2 rounded-full border border-[#D94A4A]/30 bg-white px-3 py-1 text-xs">
+          <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#D94A4A]/30 bg-white px-3 py-1.5 text-xs sm:rounded-full sm:py-1">
             <span className="font-semibold text-[#9B2C2C]">
               Delete all {conversations.length} conversations?
             </span>
