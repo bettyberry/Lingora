@@ -751,7 +751,7 @@ export function ConversationWorkspace({
                 </span>
               </div>
               <p className="text-xs text-[#5C567A]">
-                {activePartnerName} ({activePartnerGender === "girl" ? "Girl" : "Boy"} avatar · {activePartnerRole})
+                {activePartnerName} · {activePartnerRole}
               </p>
             </div>
           </div>
@@ -865,7 +865,7 @@ export function ConversationWorkspace({
               >
                 {DEFAULT_PERSONAS.map((p) => (
                   <option key={p.slug} value={p.slug}>
-                    {p.name} ({p.gender === "girl" ? "Girl" : "Boy"})
+                    {p.name}
                   </option>
                 ))}
               </select>
@@ -932,7 +932,7 @@ export function ConversationWorkspace({
         </div>
       </Card>
 
-      {/* Animated Girl/Boy Avatar Stage for Voice & Video Conversation Modes */}
+      {/* Animated Avatar Stage for Voice & Video Conversation Modes */}
       {!isCompleted ? (
         <AvatarStage
           mode={conversationMode}

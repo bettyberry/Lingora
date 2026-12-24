@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AudioLines,
   Camera,
   CameraOff,
   Mic,
@@ -37,7 +38,6 @@ interface AvatarStageProps {
 export function AvatarStage({
   mode,
   partnerName,
-  partnerGender,
   partnerRole,
   avatarUrl,
   latestPartnerText,
@@ -152,7 +152,7 @@ export function AvatarStage({
             {mode === "video" ? "Video Conversation" : "Voice Conversation"}
           </span>
           <span className="hidden rounded-full bg-white/60 px-2.5 py-1 text-[11px] font-medium text-[#5C567A] sm:inline-flex">
-            {partnerGender === "girl" ? "Girl" : "Boy"} avatar · Browser-local audio/video
+            Browser-local audio/video
           </span>
         </div>
 
@@ -211,7 +211,7 @@ export function AvatarStage({
           >
             <Image
               src={avatarUrl}
-              alt={`${partnerName} (${partnerGender} AI speaking partner)`}
+              alt={`${partnerName} AI speaking partner`}
               fill
               unoptimized
               className="object-cover"
@@ -243,37 +243,54 @@ export function AvatarStage({
           </div>
         ) : null}
 
-        {/* Live Subtitle / Interim Transcript */}
-        <div className="mt-4 w-full max-w-xl rounded-2xl border border-white/80 bg-white/85 px-4 py-3 text-xs leading-relaxed text-[#1E1740] shadow-2xs sm:text-sm">
-          {isListening ? (
-            <p className="font-medium text-[#653AE4]">
-              {interimTranscript
-                ? `You: "${interimTranscript}"`
-                : "Speak clearly in English — your words will appear here..."}
-            </p>
-          ) : (
-            <p className="line-clamp-3">{latestPartnerText}</p>
-          )}
-        </div>
+        {/* Live Subtitle Bubble + Side-by-Side Turn on Camera Box (never overlaps text) */}
+        <div
+          className={`mt-4 flex w-full flex-col items-center gap-3 ${
+            mode === "video" ? "sm:flex-row sm:items-stretch" : "max-w-xl"
+          }`}
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-white/85 bg-white/90 px-4 py-3 text-left text-xs leading-relaxed text-[#1E1740] shadow-2xs sm:px-5 sm:text-sm">
+            <AudioLines
+              className="h-4 w-4 shrink-0 text-[#653AE4]"
+              aria-hidden="true"
+            />
+            {isListening ? (
+              <p className="font-medium text-[#653AE4]">
+                {interimTranscript
+                  ? `You: "${interimTranscript}"`
+                  : "Speak clearly in English. Your words will appear here..."}
+              </p>
+            ) : (
+              <p className="min-w-0 break-words">{latestPartnerText}</p>
+            )}
+          </div>
 
-        {/* Self-View Camera PiP in Video Mode */}
-        {mode === "video" ? (
-          <div className="mt-4 flex w-full items-center justify-center sm:mt-0 sm:justify-end">
-            <div className="relative flex h-24 w-36 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-[#23194D] text-white shadow-md sm:absolute sm:bottom-0 sm:right-0">
+          {mode === "video" ? (
+            <div className="relative flex h-[84px] w-[152px] shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-[#23194D] text-white shadow-md sm:h-auto sm:min-h-[84px]">
               {cameraState === "on" ? (
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="h-full w-full -scale-x-100 object-cover"
-                />
+                <>
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="h-full w-full -scale-x-100 object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={toggleCamera}
+                    aria-label="Turn off camera"
+                    className="absolute right-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-[#1E1740]/75 text-white hover:bg-[#1E1740]"
+                  >
+                    <CameraOff className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </>
               ) : (
                 <button
                   type="button"
                   onClick={toggleCamera}
                   disabled={cameraState === "requesting"}
-                  className="flex cursor-pointer flex-col items-center gap-1 px-2 text-center text-[11px] font-semibold text-[#EAE4FE] hover:text-white"
+                  className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1.5 px-3 py-3 text-center text-[11px] font-semibold text-[#EAE4FE] transition-colors hover:bg-white/5 hover:text-white disabled:cursor-wait"
                 >
                   <Camera className="h-5 w-5" aria-hidden="true" />
                   <span>
@@ -284,8 +301,8 @@ export function AvatarStage({
                 </button>
               )}
             </div>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </div>
 
       {cameraMessage ? (

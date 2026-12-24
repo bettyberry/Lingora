@@ -259,12 +259,12 @@ export function ScenarioBrowser({
 
   return (
     <div className="space-y-6">
-      {/* Step 1: Choose Girl or Boy AI Avatar */}
+      {/* Step 1: Choose AI Speaking Partner */}
       <Card className="p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-extrabold text-[#1E1740]">
-              1. Choose your AI speaking partner (Girl or Boy avatar)
+              1. Choose your AI speaking partner
             </h2>
             <p className="mt-0.5 text-xs text-[#5C567A]">
               Pick who you feel most comfortable practising real-life English with.
@@ -298,15 +298,6 @@ export function ScenarioBrowser({
                 <div className="mt-2.5 flex items-center gap-1.5">
                   <span className="text-sm font-extrabold text-[#1E1740]">
                     {persona.name}
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
-                      persona.gender === "girl"
-                        ? "bg-[#FCE7F3] text-[#9D174D]"
-                        : "bg-[#E0F2FE] text-[#0369A1]"
-                    }`}
-                  >
-                    {persona.gender}
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px] font-semibold text-[#653AE4]">

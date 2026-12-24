@@ -270,7 +270,7 @@ export const DEFAULT_SCENARIOS: ReadonlyArray<Scenario> = [
     personaId: "persona-selam",
     persona: DEFAULT_PERSONAS[0],
     openingPrompt:
-      "Hello! Welcome—I am glad we are talking today. Take your time. Could you tell me your name and a little bit about what you enjoy doing?",
+      "Hello! Welcome I am glad we are talking today. Take your time. Could you tell me your name and a little bit about what you enjoy doing?",
     suggestedStarters: [
       "Hi! My name is Dawit, and I live in Addis Ababa.",
       "Hello, nice to meet you. I am studying computer science.",
