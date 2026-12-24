@@ -1,5 +1,6 @@
 import { getAiProviderConfig } from "@/lib/env";
 import { DemoLocalProvider } from "@/lib/ai/providers/demo-local";
+import { GeminiProvider } from "@/lib/ai/providers/gemini";
 import { OllamaProvider } from "@/lib/ai/providers/ollama";
 import { OpenAiCompatibleProvider } from "@/lib/ai/providers/openai-compatible";
 import type {
@@ -15,6 +16,10 @@ import type {
 
 export function getAiProvider(): AiConversationProvider {
   const config = getAiProviderConfig();
+
+  if (config.provider === "gemini") {
+    return new GeminiProvider({ modelName: config.model });
+  }
 
   if (config.provider === "ollama") {
     return new OllamaProvider(undefined, config.model);

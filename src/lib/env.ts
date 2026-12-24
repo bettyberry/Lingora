@@ -1,4 +1,8 @@
-export type ConfiguredAiProvider = "ollama" | "openai-compatible" | "demo-local";
+export type ConfiguredAiProvider =
+  | "gemini"
+  | "ollama"
+  | "openai-compatible"
+  | "demo-local";
 
 export function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -23,6 +27,19 @@ export function getAiProviderConfig(): {
   isExternalCloud: boolean;
 } {
   const raw = process.env.LINGORA_AI_PROVIDER?.trim().toLowerCase();
+
+  if (
+    raw === "gemini" &&
+    (process.env.GEMINI_API_KEY?.trim() || process.env.AI_API_KEY?.trim())
+  ) {
+    const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+    return {
+      provider: "gemini",
+      label: "Google Gemini",
+      model,
+      isExternalCloud: true,
+    };
+  }
 
   if (raw === "ollama") {
     const model = process.env.OLLAMA_MODEL?.trim() || "llama3.2";

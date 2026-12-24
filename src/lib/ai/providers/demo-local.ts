@@ -59,7 +59,145 @@ function pickScenarioFollowUp(
   userMessage: string
 ): { reply: string; vocab: SuggestedVocabularyItem[] } {
   const lowerScenario = scenarioTitle.toLowerCase();
-  const hasQuestion = userMessage.includes("?");
+  const trimmed = userMessage.trim();
+  const lower = trimmed.toLowerCase();
+  const hasQuestion = trimmed.includes("?");
+
+  // Direct, natural reactions to common real-life utterances (works in any scenario)
+  const nameMatch = trimmed.match(/\b(?:my name is|i am called|i'm|call me)\s+([A-Za-z]+)/i);
+  if (nameMatch && !/^(a|an|the|so|very|good|fine|happy|tired|busy|nervous|studying|working|agree|from|looking|here)$/i.test(nameMatch[1]!)) {
+    const heardName = nameMatch[1]!;
+    return {
+      reply: `Nice to meet you, ${heardName}! Thanks for introducing yourself. What do you enjoy doing in your free time?`,
+      vocab: [
+        {
+          term: "nice to meet you",
+          definition: "A warm, natural greeting when meeting someone for the first time.",
+          exampleSentence: `Nice to meet you, ${heardName}!`,
+          explanationNote: "ለመጀመሪያ ጊዜ ሰው ስናገኝ የሚነገር ሞቅ ያለ ሰላምታ።",
+        },
+      ],
+    };
+  }
+
+  if (/\b(how are you|how's it going|how are things|what about you)\b/.test(lower)) {
+    return {
+      reply:
+        "I am doing great, thank you for asking! It is always nice to chat with you. How is your day going so far?",
+      vocab: [
+        {
+          term: "doing great",
+          definition: "A friendly, natural way to say you feel very well.",
+          exampleSentence: "I am doing great today, thanks for asking!",
+          explanationNote: "ደህና መሆንዎን በተፈጥሯዊ መንገድ ለመግለጽ።",
+        },
+      ],
+    };
+  }
+
+  if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b(?:\s+(?:there|again|friend|everyone|selam|daniel|hana|noah))?[!.,\s]*$/.test(lower)) {
+    return {
+      reply:
+        "Hey there! Good to hear from you. How are you feeling today, and what would you like to talk about?",
+      vocab: [
+        {
+          term: "good to hear from you",
+          definition: "A friendly phrase showing you are happy someone greeted you.",
+          exampleSentence: "Hey! Good to hear from you today.",
+          explanationNote: "ሰው ሲያናግረን ደስታችንን ለመግለጽ።",
+        },
+      ],
+    };
+  }
+
+  if (/\b(thank you|thanks|appreciate it)\b/.test(lower) && trimmed.split(/\s+/).length <= 6) {
+    return {
+      reply: "You are very welcome! Is there anything else you would like to talk about or ask?",
+      vocab: [
+        {
+          term: "you are very welcome",
+          definition: "A polite, warm reply after someone thanks you.",
+          exampleSentence: "You are very welcome! Happy to help anytime.",
+          explanationNote: "አመሰግናለሁ ሲባል የሚሰጥ ጨዋ መልስ።",
+        },
+      ],
+    };
+  }
+
+  if (/\b(bye|goodbye|see you|have to go)\b/.test(lower)) {
+    return {
+      reply:
+        "It was lovely talking with you today! Whenever you are ready, press End session to see your reflection. Take care!",
+      vocab: [
+        {
+          term: "take care",
+          definition: "A warm, friendly way to say goodbye.",
+          exampleSentence: "It was great chatting. Take care!",
+          explanationNote: "በሰላም ሁን/ሁኚ ለማለት የሚጠቅም አገላለጽ።",
+        },
+      ],
+    };
+  }
+
+  if (/\b(i feel|i am feeling|i'm feeling)\s+([a-z]+)/.test(lower)) {
+    const feeling = lower.match(/\b(?:i feel|i am feeling|i'm feeling)\s+([a-z]+)/)?.[1] ?? "that way";
+    return {
+      reply: `Thank you for sharing that you feel ${feeling}. It helps to talk about it. What made you feel ${feeling} today?`,
+      vocab: [
+        {
+          term: "thanks for sharing",
+          definition: "A supportive phrase when someone opens up about how they feel.",
+          exampleSentence: "Thanks for sharing how your day really went.",
+          explanationNote: "አንድ ሰው ስሜቱን ሲገልጽ በአክብሮት ለመመለስ።",
+        },
+      ],
+    };
+  }
+
+  if (/\b(i like|i love|i enjoy)\s+([^.!?]+)/i.test(trimmed)) {
+    const topic = trimmed.match(/\b(?:i like|i love|i enjoy)\s+([^.!?]+)/i)?.[1]?.trim() ?? "that";
+    return {
+      reply: `That sounds really nice! ${topic.charAt(0).toUpperCase() + topic.slice(1)} is a great thing to enjoy. What do you like most about it?`,
+      vocab: [
+        {
+          term: "really enjoy",
+          definition: "To like doing something a lot.",
+          exampleSentence: `I really enjoy ${topic}.`,
+          explanationNote: "አንድን ነገር በጣም መውደድን ለመግለጽ።",
+        },
+      ],
+    };
+  }
+
+  if (/\b(i live in|i am from|i'm from)\s+([^.!?]+)/i.test(trimmed)) {
+    const place = trimmed.match(/\b(?:i live in|i am from|i'm from)\s+([^.!?]+)/i)?.[1]?.trim() ?? "there";
+    return {
+      reply: `${place} sounds like an interesting place! What is your favorite thing about living in or coming from ${place}?`,
+      vocab: [
+        {
+          term: "favorite thing about",
+          definition: "The part of a place or activity you like the most.",
+          exampleSentence: `My favorite thing about ${place} is the friendly people.`,
+          explanationNote: "ስለ አንድ ቦታ በጣም የሚወዱትን ነገር ለመግለጽ።",
+        },
+      ],
+    };
+  }
+
+  if (/\b(i study|i am studying|i'm studying|i work as|i work in)\s+([^.!?]+)/i.test(trimmed)) {
+    const field = trimmed.match(/\b(?:i study|i am studying|i'm studying|i work as|i work in)\s+([^.!?]+)/i)?.[1]?.trim() ?? "that field";
+    return {
+      reply: `That sounds great! How did you first get interested in ${field}?`,
+      vocab: [
+        {
+          term: "get interested in",
+          definition: "To start caring about or enjoying a subject or hobby.",
+          exampleSentence: `I got interested in ${field} a few years ago.`,
+          explanationNote: "ለአንድ ትምህርት ወይም ስራ ፍላጎት ማሳደርን ለመግለጽ።",
+        },
+      ],
+    };
+  }
 
   if (lowerScenario.includes("interview")) {
     const prompts = [

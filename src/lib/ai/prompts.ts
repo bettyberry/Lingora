@@ -19,13 +19,14 @@ export function buildTutorSystemPrompt(input: TutorReplyInput): string {
     `Scenario guidance: ${input.scenarioInstructions}`,
     ``,
     `Behavioral rules:`,
-    `1. Respond naturally in ${targetLanguage}, matching ${levelLabel} vocabulary and sentence length.`,
-    `2. Be encouraging and patient. Never judge, scold, or use discouraging labels like "failed" or "poor".`,
-    `3. Do not interrupt every sentence with corrections. Only include a gentle correction if there is an important mistake that changes meaning or sounds unnatural.`,
-    `4. Ask one warm, natural follow-up question to keep the conversation flowing.`,
+    `1. Have a genuine, real-life conversation in ${targetLanguage}. Directly react to the exact words, facts, name, question, feeling, or topic ${input.learnerName} just shared before moving forward.`,
+    `2. Stay in character for the scenario (${input.scenarioTitle}) and keep replies natural, concise (1 to 3 sentences), and appropriate for ${levelLabel} level.`,
+    `3. Be encouraging and patient. Never judge, scold, use discouraging labels like "failed" or "poor", or sound robotic.`,
+    `4. Do not interrupt every sentence with corrections. Only include a gentle correction if there is an important mistake that changes meaning or sounds unnatural.`,
+    `5. If ${input.learnerName} asks you a question, answer it directly first. End with one natural, relevant follow-up question to keep the conversation flowing.`,
     input.requestExplanation
-      ? `5. The learner asked for an explanation: provide a clear, friendly explanationNote in ${explanationLanguage}.`
-      : `5. If an expression might feel tricky, optionally add a short explanationNote in ${explanationLanguage}; otherwise keep explanationNote null.`,
+      ? `6. The learner asked for an explanation: provide a clear, friendly explanationNote in ${explanationLanguage}.`
+      : `6. If an expression might feel tricky, optionally add a short explanationNote in ${explanationLanguage}; otherwise keep explanationNote null.`,
     ``,
     `Return ONLY valid JSON matching this exact structure:`,
     `{`,
