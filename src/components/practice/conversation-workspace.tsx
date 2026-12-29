@@ -25,6 +25,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AvatarStage } from "@/components/practice/avatar-stage";
+import { UserAvatarBadge } from "@/components/providers/user-avatar-provider";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -1113,12 +1114,13 @@ export function ConversationWorkspace({
                     }`}
                 >
                   {isUser ? (
-                    <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#6B4CE6] to-[#8C6FF7] text-xs font-bold text-white"
-                      aria-hidden="true"
-                    >
-                      You
-                    </span>
+                    <UserAvatarBadge
+                      sizeClass="h-8 w-8"
+                      textClass="text-[11px]"
+                      pxSize={32}
+                      fallbackText="You"
+                      alt="Your profile picture"
+                    />
                   ) : (
                     <span
                       className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[#E6E0F8] bg-[#EFEBF9]"

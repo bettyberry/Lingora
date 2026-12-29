@@ -15,6 +15,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useUserAvatar } from "@/components/providers/user-avatar-provider";
 
 interface PreviewTurn {
   role: "assistant" | "user";
@@ -104,6 +105,7 @@ export function SampleConversationPreview({
   userAvatarSrc = "/images/avatars/profile-default.jpg",
   userInitials = "Y",
 }: SampleConversationPreviewProps) {
+  const { avatarDataUrl } = useUserAvatar();
   const [selectedId, setSelectedId] = useState<string>("interview");
   const [explanationLang, setExplanationLang] = useState<"en" | "am">("en");
   const [draft, setDraft] = useState("");
@@ -111,6 +113,8 @@ export function SampleConversationPreview({
     Record<string, PreviewTurn[]>
   >({});
   const [userAvatarError, setUserAvatarError] = useState(false);
+
+  const resolvedUserAvatar = avatarDataUrl || userAvatarSrc;
 
   const active =
     PREVIEW_SCENARIOS.find((item) => item.id === selectedId) ??
@@ -282,10 +286,11 @@ export function SampleConversationPreview({
                       {!userAvatarError ? (
                         <div className="relative h-9 w-9 overflow-hidden rounded-full border-2 border-[#E6DFFB] bg-[#EFEBF9] sm:h-11 sm:w-11">
                           <Image
-                            src={userAvatarSrc}
+                            src={resolvedUserAvatar}
                             alt="Your profile picture"
                             fill
                             sizes="44px"
+                            unoptimized={resolvedUserAvatar.startsWith("data:")}
                             onError={() => setUserAvatarError(true)}
                             className="object-cover object-top"
                           />

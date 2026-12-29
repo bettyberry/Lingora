@@ -182,9 +182,8 @@ export default async function LandingPage() {
                       </span>
                     ) : (
                       <Icon
-                        className={`h-6 w-6 text-[#6446E3] ${
-                          idx === 0 || idx === 2 ? "fill-[#6446E3]" : ""
-                        }`}
+                        className={`h-6 w-6 text-[#6446E3] ${idx === 0 || idx === 2 ? "fill-[#6446E3]" : ""
+                          }`}
                         aria-hidden="true"
                       />
                     )}

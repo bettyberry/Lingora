@@ -17,6 +17,7 @@ import {
 } from "@/components/dashboard/progress-overview-card";
 import { StartScenarioButton } from "@/components/dashboard/start-scenario-button";
 import { SampleConversationPreview } from "@/components/landing/sample-conversation-preview";
+import { UserAvatarBadge } from "@/components/providers/user-avatar-provider";
 import { DEFAULT_SCENARIOS, formatLevelLabel, getLanguageName } from "@/lib/constants/catalog";
 import {
   getPreviewConversations,
@@ -223,12 +224,14 @@ export default async function DashboardPage() {
           <Link
             href="/settings"
             aria-label="Open profile and settings"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#653AE4] to-[#8C6FF7] text-sm font-bold text-white shadow-xs"
+            className="rounded-full"
           >
-            {initials}
-            <span
-              className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500"
-              aria-hidden="true"
+            <UserAvatarBadge
+              sizeClass="h-10 w-10"
+              textClass="text-sm"
+              pxSize={40}
+              fallbackText={initials}
+              showStatusDot
             />
           </Link>
         </div>

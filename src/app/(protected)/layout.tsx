@@ -15,8 +15,11 @@ export default async function ProtectedLayout({
   if (!isSupabaseConfigured()) {
     const { profile } = getPreviewProfileAndPreferences();
     return (
-      <AppShell preferredName={profile.preferredName} aiProviderLabel={aiConfig.label}>
-        
+      <AppShell
+        preferredName={profile.preferredName}
+        accountEmail="alex.preview@lingora.local"
+        aiProviderLabel={aiConfig.label}
+      >
         {children}
       </AppShell>
     );
@@ -35,7 +38,11 @@ export default async function ProtectedLayout({
   });
 
   return (
-    <AppShell preferredName={displayName} aiProviderLabel={aiConfig.label}>
+    <AppShell
+      preferredName={displayName}
+      accountEmail={auth.user.email ?? ""}
+      aiProviderLabel={aiConfig.label}
+    >
       {children}
     </AppShell>
   );

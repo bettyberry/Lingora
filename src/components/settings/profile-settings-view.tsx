@@ -15,6 +15,7 @@ import {
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PrivacySettingsForm } from "@/components/settings/privacy-settings-form";
+import { useUserAvatar } from "@/components/providers/user-avatar-provider";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -123,6 +124,7 @@ export function ProfileSettingsView({
   isExternalCloudAi,
   previewMode = false,
 }: ProfileSettingsViewProps) {
+  const { setAvatarDataUrl } = useUserAvatar();
   const storageKey = `lingora_profile_prefs_${accountEmail || "preview"}`;
 
   const [displayName, setDisplayName] = useState(initialName);
@@ -214,6 +216,9 @@ export function ProfileSettingsView({
       }
       return next;
     });
+    if ("avatarDataUrl" in patch) {
+      setAvatarDataUrl(patch.avatarDataUrl ?? null);
+    }
     flashSavedIndicator();
   }
 
@@ -222,10 +227,37 @@ export function ProfileSettingsView({
     if (!file || !file.type.startsWith("image/")) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
+      if (typeof reader.result !== "string") return;
+      const rawDataUrl = reader.result;
+      const img = new window.Image();
+      img.onload = () => {
+        try {
+          const maxSize = 320;
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressed = canvas.toDataURL("image/jpeg", 0.86);
+            setAvatarLoadError(false);
+            updateLocalPrefs({ avatarDataUrl: compressed });
+            return;
+          }
+        } catch {
+          // Fall back to original data URL if canvas fails
+        }
         setAvatarLoadError(false);
-        updateLocalPrefs({ avatarDataUrl: reader.result });
-      }
+        updateLocalPrefs({ avatarDataUrl: rawDataUrl });
+      };
+      img.onerror = () => {
+        setAvatarLoadError(false);
+        updateLocalPrefs({ avatarDataUrl: rawDataUrl });
+      };
+      img.src = rawDataUrl;
     };
     reader.readAsDataURL(file);
   }

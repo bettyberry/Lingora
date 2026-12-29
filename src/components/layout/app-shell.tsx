@@ -15,10 +15,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { BrandMark } from "@/components/ui/brand-mark";
+import {
+  UserAvatarBadge,
+  UserAvatarProvider,
+} from "@/components/providers/user-avatar-provider";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 interface AppShellProps {
   preferredName?: string | null;
+  accountEmail?: string | null;
   aiProviderLabel: string;
   children: React.ReactNode;
 }
@@ -33,6 +38,7 @@ const NAV_ITEMS = [
 
 export function AppShell({
   preferredName,
+  accountEmail,
   aiProviderLabel,
   children,
 }: AppShellProps) {
@@ -56,7 +62,8 @@ export function AppShell({
   const initials = (preferredName?.trim()?.[0] ?? "L").toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#F6F4FF] text-[#1E1740] md:flex">
+    <UserAvatarProvider accountEmail={accountEmail} preferredName={preferredName}>
+      <div className="min-h-screen bg-[#F6F4FF] text-[#1E1740] md:flex">
       {/* Deep Royal Violet Left Sidebar matching reference */}
       <aside className="relative hidden w-60 shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-b from-[#4527A0] via-[#3B2190] to-[#2D1773] px-4 py-6 text-white md:flex">
         <div className="space-y-8">
@@ -117,9 +124,14 @@ export function AppShell({
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E8E2FA] bg-[#F6F4FF]/95 px-4 py-3 backdrop-blur-xs md:hidden">
           <BrandMark href="/dashboard" size="sm" />
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#6B4CE6] text-xs font-semibold text-white">
-              {initials}
-            </span>
+            <Link href="/settings" aria-label="Open profile and settings">
+              <UserAvatarBadge
+                sizeClass="h-8 w-8"
+                textClass="text-xs"
+                pxSize={32}
+                fallbackText={initials}
+              />
+            </Link>
             <button
               type="button"
               onClick={() => setMobileOpen((open) => !open)}
@@ -201,6 +213,7 @@ export function AppShell({
           );
         })}
       </nav>
-    </div>
+      </div>
+    </UserAvatarProvider>
   );
 }
