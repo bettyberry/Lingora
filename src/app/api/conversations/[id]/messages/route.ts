@@ -94,6 +94,7 @@ export async function POST(
       proficiencyLevel: detail.conversation.difficultyLevel,
       learningGoals: preferences?.learningGoals ?? ["everyday_communication"],
       learningStyle: preferences?.learningStyle ?? "gentle_conversation",
+      scenarioSlug: matchedScenario.slug,
       scenarioTitle: detail.conversation.title,
       scenarioInstructions: matchedScenario.contextInstructions,
       personaName: persona.name,
@@ -188,6 +189,7 @@ export async function POST(
         createdAt: assistantRow.created_at,
       },
       suggestedVocab: aiReply.suggestedFollowUpVocab,
+      interviewCoaching: aiReply.interviewCoaching ?? null,
       providerMeta: {
         providerId: aiReply.providerId,
         modelName: aiReply.modelName,

@@ -1,9 +1,10 @@
-import { z } from "zod";
+import { isInterviewScenario } from "@/lib/ai/interview";
 import { extractJsonObject } from "@/lib/ai/providers/ollama";
 import {
   buildFeedbackSystemPrompt,
   buildTutorSystemPrompt,
 } from "@/lib/ai/prompts";
+import { feedbackJsonSchema, tutorJsonSchema } from "@/lib/ai/schemas";
 import type {
   AiConversationProvider,
   SessionFeedbackInput,
@@ -11,64 +12,6 @@ import type {
   TutorReplyInput,
   TutorReplyOutput,
 } from "@/lib/ai/types";
-import { proficiencyLevelSchema } from "@/lib/validation/schemas";
-
-const tutorJsonSchema = z.object({
-  reply: z.string().min(1),
-  gentleCorrection: z.string().nullable().optional(),
-  explanationNote: z.string().nullable().optional(),
-  suggestedFollowUpVocab: z
-    .array(
-      z.object({
-        term: z.string(),
-        definition: z.string(),
-        exampleSentence: z.string(),
-        explanationNote: z.string().default(""),
-      })
-    )
-    .optional()
-    .default([]),
-});
-
-const feedbackJsonSchema = z.object({
-  whatWentWell: z.array(z.string()).default([]),
-  importantMistakes: z
-    .array(
-      z.object({
-        original: z.string(),
-        gentleNote: z.string(),
-        explanation: z.string(),
-      })
-    )
-    .default([]),
-  betterExpressions: z
-    .array(
-      z.object({
-        context: z.string(),
-        naturalPhrase: z.string(),
-        whyItHelps: z.string(),
-      })
-    )
-    .default([]),
-  newVocabulary: z
-    .array(
-      z.object({
-        term: z.string(),
-        definition: z.string(),
-        exampleSentence: z.string(),
-        explanationNote: z.string().default(""),
-      })
-    )
-    .default([]),
-  grammarSuggestions: z.array(z.string()).default([]),
-  recommendedNextActivity: z
-    .string()
-    .default("Try a short follow-up conversation tomorrow."),
-  encouragementSummary: z
-    .string()
-    .default("You showed real willingness to express yourself."),
-  estimatedLevelSnapshot: proficiencyLevelSchema.optional(),
-});
 
 interface GeminiContentPart {
   text?: string;
@@ -271,10 +214,11 @@ export class GeminiProvider implements AiConversationProvider {
       }
     }
 
+    const isInterview = isInterviewScenario(input.scenarioSlug, input.scenarioTitle);
     const raw = await this.generate(
       buildTutorSystemPrompt(input),
       contents,
-      360
+      isInterview ? 640 : 360
     );
 
     try {
@@ -284,6 +228,7 @@ export class GeminiProvider implements AiConversationProvider {
         gentleCorrection: parsed.gentleCorrection ?? null,
         explanationNote: parsed.explanationNote ?? null,
         suggestedFollowUpVocab: parsed.suggestedFollowUpVocab.slice(0, 2),
+        interviewCoaching: parsed.interviewCoaching ?? null,
         providerId: this.id,
         modelName: this.modelName,
       };
@@ -293,6 +238,7 @@ export class GeminiProvider implements AiConversationProvider {
         gentleCorrection: null,
         explanationNote: null,
         suggestedFollowUpVocab: [],
+        interviewCoaching: null,
         providerId: this.id,
         modelName: this.modelName,
       };
@@ -309,10 +255,11 @@ export class GeminiProvider implements AiConversationProvider {
       )
       .join("\n");
 
+    const isInterview = isInterviewScenario(input.scenarioSlug, input.scenarioTitle);
     const raw = await this.generate(
       buildFeedbackSystemPrompt(input),
       [{ role: "user", parts: [{ text: `Transcript:\n${transcript}` }] }],
-      900
+      isInterview ? 1600 : 900
     );
 
     const parsed = feedbackJsonSchema.parse(extractJsonObject(raw));
@@ -320,6 +267,7 @@ export class GeminiProvider implements AiConversationProvider {
       ...parsed,
       estimatedLevelSnapshot:
         parsed.estimatedLevelSnapshot ?? input.proficiencyLevel,
+      interviewAssessment: parsed.interviewAssessment ?? null,
       providerId: this.id,
     };
   }

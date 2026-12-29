@@ -1,4 +1,8 @@
 import type {
+  InterviewAssessment,
+  InterviewCoaching,
+} from "@/lib/ai/interview";
+import type {
   BetterExpression,
   LearningGoal,
   LearningStyle,
@@ -19,6 +23,7 @@ export interface TutorReplyInput {
   proficiencyLevel: ProficiencyLevel;
   learningGoals: LearningGoal[];
   learningStyle: LearningStyle;
+  scenarioSlug?: string;
   scenarioTitle: string;
   scenarioInstructions: string;
   personaName: string;
@@ -33,6 +38,7 @@ export interface TutorReplyOutput {
   gentleCorrection: string | null;
   explanationNote: string | null;
   suggestedFollowUpVocab: SuggestedVocabularyItem[];
+  interviewCoaching?: InterviewCoaching | null;
   providerId: string;
   modelName: string;
 }
@@ -42,6 +48,7 @@ export interface SessionFeedbackInput {
   targetLanguageCode: string;
   explanationLanguageCode: string;
   proficiencyLevel: ProficiencyLevel;
+  scenarioSlug?: string;
   scenarioTitle: string;
   history: ConversationTurn[];
 }
@@ -55,6 +62,7 @@ export interface SessionFeedbackOutput {
   recommendedNextActivity: string;
   encouragementSummary: string;
   estimatedLevelSnapshot: ProficiencyLevel;
+  interviewAssessment?: InterviewAssessment | null;
   providerId: string;
 }
 
