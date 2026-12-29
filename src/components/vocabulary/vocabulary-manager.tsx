@@ -36,6 +36,7 @@ import {
   type LessonWordItem,
   type VocabularyCategoryLesson,
 } from "@/lib/constants/vocabulary-lessons";
+import { saveVocabularySchema } from "@/lib/validation/schemas";
 import type { UserVocabularyEntry, VocabularyStatus } from "@/types/domain";
 
 interface VocabularyManagerProps {
@@ -300,18 +301,31 @@ export function VocabularyManager({
   async function handleAddWord(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!term.trim() || !definition.trim() || !exampleSentence.trim()) {
-      setError("Please fill in the word, meaning, and an example sentence.");
+
+    const parsed = saveVocabularySchema.safeParse({
+      term,
+      definition,
+      exampleSentence,
+      explanationLanguageCode,
+      explanationTranslation: note.trim() || null,
+      languageCode: "en",
+    });
+
+    if (!parsed.success) {
+      setError(
+        parsed.error.issues[0]?.message ??
+          "Please fill in the word, meaning, and an example sentence."
+      );
       return;
     }
 
     setSubmitting(true);
     try {
       const ok = await saveWordEntry({
-        term,
-        definition,
-        exampleSentence,
-        amharicNote: note.trim() || null,
+        term: parsed.data.term,
+        definition: parsed.data.definition,
+        exampleSentence: parsed.data.exampleSentence,
+        amharicNote: parsed.data.explanationTranslation ?? null,
       });
       if (ok) {
         setTerm("");

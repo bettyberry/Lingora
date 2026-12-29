@@ -1,9 +1,10 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { isServiceRoleConfigured, isSupabaseConfigured } from "@/lib/env";
 
-export async function createServerSupabaseClient() {
+export const createServerSupabaseClient = cache(async () => {
   if (!isSupabaseConfigured()) {
     throw new Error("Supabase is not configured.");
   }
@@ -36,9 +37,9 @@ export async function createServerSupabaseClient() {
       },
     }
   );
-}
+});
 
-export async function getAuthenticatedContext() {
+export const getAuthenticatedContext = cache(async () => {
   if (!isSupabaseConfigured()) {
     return null;
   }
@@ -54,7 +55,7 @@ export async function getAuthenticatedContext() {
   }
 
   return { supabase, user };
-}
+});
 
 export async function ensureUserProfile(
   supabase: Awaited<ReturnType<typeof createServerSupabaseClient>>,

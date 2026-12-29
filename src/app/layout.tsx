@@ -21,6 +21,7 @@ const notoEthiopic = Noto_Sans_Ethiopic({
   variable: "--font-noto-ethiopic",
   weight: ["400", "500", "600"],
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

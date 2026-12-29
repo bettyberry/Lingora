@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 import { DEFAULT_PERSONAS, DEFAULT_SCENARIOS } from "@/lib/constants/catalog";
 import type {
   AiPersona,
@@ -178,24 +179,26 @@ export function resolveUserDisplayName({
   return fallback;
 }
 
-export async function getProfileAndPreferences(
-  supabase: SupabaseClient,
-  userId: string
-): Promise<{ profile: UserProfile | null; preferences: LearningPreferences | null }> {
-  const [{ data: profileData }, { data: prefData }] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
-    supabase
-      .from("learning_preferences")
-      .select("*")
-      .eq("user_id", userId)
-      .maybeSingle(),
-  ]);
+export const getProfileAndPreferences = cache(
+  async (
+    supabase: SupabaseClient,
+    userId: string
+  ): Promise<{ profile: UserProfile | null; preferences: LearningPreferences | null }> => {
+    const [{ data: profileData }, { data: prefData }] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+      supabase
+        .from("learning_preferences")
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle(),
+    ]);
 
-  return {
-    profile: profileData ? mapProfile(profileData) : null,
-    preferences: prefData ? mapPreferences(prefData) : null,
-  };
-}
+    return {
+      profile: profileData ? mapProfile(profileData) : null,
+      preferences: prefData ? mapPreferences(prefData) : null,
+    };
+  }
+);
 
 export async function getScenariosCatalog(
   supabase: SupabaseClient,

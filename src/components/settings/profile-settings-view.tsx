@@ -12,6 +12,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PrivacySettingsForm } from "@/components/settings/privacy-settings-form";
 import { buttonClasses } from "@/components/ui/button";
@@ -20,6 +21,7 @@ import {
   formatLevelLabel,
   SUPPORTED_LANGUAGES,
 } from "@/lib/constants/catalog";
+import { localProfilePrefsSchema } from "@/lib/validation/schemas";
 import type {
   LearningGoal,
   LearningStyle,
@@ -151,32 +153,9 @@ export function ProfileSettingsView({
     try {
       const raw = window.localStorage.getItem(storageKey);
       if (!raw) return;
-      const parsed = JSON.parse(raw) as Partial<LocalPreferences>;
-      setLocalPrefs((prev) => ({
-        dailyGoalMinutes:
-          typeof parsed.dailyGoalMinutes === "number" &&
-          DAILY_GOAL_OPTIONS.includes(
-            parsed.dailyGoalMinutes as (typeof DAILY_GOAL_OPTIONS)[number]
-          )
-            ? parsed.dailyGoalMinutes
-            : prev.dailyGoalMinutes,
-        notificationsEnabled:
-          typeof parsed.notificationsEnabled === "boolean"
-            ? parsed.notificationsEnabled
-            : prev.notificationsEnabled,
-        soundEffectsEnabled:
-          typeof parsed.soundEffectsEnabled === "boolean"
-            ? parsed.soundEffectsEnabled
-            : prev.soundEffectsEnabled,
-        voicePracticeEnabled:
-          typeof parsed.voicePracticeEnabled === "boolean"
-            ? parsed.voicePracticeEnabled
-            : prev.voicePracticeEnabled,
-        avatarDataUrl:
-          typeof parsed.avatarDataUrl === "string"
-            ? parsed.avatarDataUrl
-            : null,
-      }));
+      const parsed = localProfilePrefsSchema.safeParse(JSON.parse(raw));
+      if (!parsed.success) return;
+      setLocalPrefs(parsed.data);
     } catch {
       // Ignore invalid localStorage data
     }
@@ -271,16 +250,20 @@ export function ProfileSettingsView({
       ["ko", "zh", "ja", "fr", "de", "es"].includes(lang.code)
   );
 
-  function renderAvatar(sizeClass: string, textClass: string) {
+  function renderAvatar(sizeClass: string, textClass: string, pxSize = 96) {
     if (!avatarLoadError) {
       return (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={avatarSrc}
-          alt={`${resolvedName} profile picture`}
-          onError={() => setAvatarLoadError(true)}
-          className={`${sizeClass} rounded-full object-cover object-top`}
-        />
+        <span className={`relative block ${sizeClass} shrink-0 overflow-hidden rounded-full`}>
+          <Image
+            src={avatarSrc}
+            alt={`${resolvedName} profile picture`}
+            fill
+            sizes={`${pxSize}px`}
+            unoptimized={avatarSrc.startsWith("data:")}
+            onError={() => setAvatarLoadError(true)}
+            className="object-cover object-top"
+          />
+        </span>
       );
     }
 
@@ -321,7 +304,7 @@ export function ProfileSettingsView({
             aria-label="Open edit profile dialog"
             className="relative cursor-pointer rounded-full shadow-xs transition-transform hover:scale-105"
           >
-            {renderAvatar("h-10 w-10", "text-sm")}
+            {renderAvatar("h-10 w-10", "text-sm", 40)}
             <span
               className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500"
               aria-hidden="true"
@@ -335,7 +318,7 @@ export function ProfileSettingsView({
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <div className="flex min-w-0 items-center gap-4 sm:gap-5">
             <div className="shrink-0 rounded-full border-4 border-[#F3EFFF] bg-[#FAF9FF] shadow-[0_6px_20px_rgba(107,76,230,0.10)]">
-              {renderAvatar("h-20 w-20 sm:h-24 sm:w-24", "text-2xl")}
+              {renderAvatar("h-20 w-20 sm:h-24 sm:w-24", "text-2xl", 96)}
             </div>
 
             <div className="min-w-0">
@@ -660,7 +643,7 @@ export function ProfileSettingsView({
             <Card className="mb-6 flex flex-wrap items-center justify-between gap-4 p-4">
               <div className="flex items-center gap-4">
                 <div className="rounded-full border-2 border-[#EFEBF9]">
-                  {renderAvatar("h-16 w-16", "text-lg")}
+                  {renderAvatar("h-16 w-16", "text-lg", 64)}
                 </div>
                 <div>
                   <p className="text-sm font-bold text-[#1E1740]">

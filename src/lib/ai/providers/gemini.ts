@@ -102,20 +102,18 @@ export class GeminiProvider implements AiConversationProvider {
     ).trim();
   }
 
-  private async generate(
+  private async callModel(
+    model: string,
     systemInstruction: string,
-    contents: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }>
-  ): Promise<string> {
-    if (!this.apiKey) {
-      throw new Error("GEMINI_API_KEY is not configured.");
-    }
-
+    contents: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }>,
+    maxOutputTokens: number
+  ): Promise<{ ok: true; text: string } | { ok: false; status: number; message: string }> {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30000);
+    const timer = setTimeout(() => controller.abort(), 12000);
 
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        this.modelName
+        model
       )}:generateContent`;
 
       const response = await fetch(endpoint, {
@@ -132,6 +130,7 @@ export class GeminiProvider implements AiConversationProvider {
           contents,
           generationConfig: {
             temperature: 0.7,
+            maxOutputTokens,
             responseMimeType: "application/json",
           },
         }),
@@ -139,11 +138,13 @@ export class GeminiProvider implements AiConversationProvider {
 
       if (!response.ok) {
         const errorText = await response.text().catch(() => "");
-        throw new Error(
-          `Gemini API returned status ${response.status}${
+        return {
+          ok: false,
+          status: response.status,
+          message: `Gemini API (${model}) returned status ${response.status}${
             errorText ? `: ${errorText.slice(0, 200)}` : ""
-          }`
-        );
+          }`,
+        };
       }
 
       const data = (await response.json()) as GeminiResponse;
@@ -153,12 +154,83 @@ export class GeminiProvider implements AiConversationProvider {
         .trim();
 
       if (!text) {
-        throw new Error("Gemini API returned an empty response.");
+        return {
+          ok: false,
+          status: 502,
+          message: `Gemini API (${model}) returned an empty response.`,
+        };
       }
-      return text;
+
+      return { ok: true, text };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Request failed";
+      return { ok: false, status: 504, message: `Gemini API (${model}) error: ${message}` };
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  private async generate(
+    systemInstruction: string,
+    contents: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }>,
+    maxOutputTokens = 360
+  ): Promise<string> {
+    if (!this.apiKey) {
+      throw new Error("GEMINI_API_KEY is not configured.");
+    }
+
+    const extraModels = (process.env.GEMINI_FALLBACK_MODELS || "")
+      .split(",")
+      .map((m) => m.trim())
+      .filter(Boolean);
+
+    const modelChain = Array.from(
+      new Set([
+        this.modelName,
+        ...extraModels,
+        "gemini-3.5-flash",
+        "gemini-3-flash-preview",
+      ])
+    );
+
+    let lastError = "Gemini API unavailable.";
+
+    for (const model of modelChain) {
+      const attempts = model === this.modelName ? 2 : 1;
+      for (let attempt = 0; attempt < attempts; attempt += 1) {
+        const result = await this.callModel(
+          model,
+          systemInstruction,
+          contents,
+          maxOutputTokens
+        );
+        if (result.ok) {
+          return result.text;
+        }
+        lastError = result.message;
+
+        const retryable =
+          result.status === 429 ||
+          result.status === 500 ||
+          result.status === 503 ||
+          result.status === 504;
+
+        if (retryable && attempt < attempts - 1) {
+          await new Promise((resolve) => setTimeout(resolve, 600));
+          continue;
+        }
+
+        // Move to next fallback model on transient spikes or unavailable model
+        if (retryable || result.status === 404) {
+          break;
+        }
+
+        // Non-retryable client error (e.g. 400/401/403)
+        throw new Error(lastError);
+      }
+    }
+
+    throw new Error(lastError);
   }
 
   async generateTutorReply(input: TutorReplyInput): Promise<TutorReplyOutput> {
@@ -199,7 +271,11 @@ export class GeminiProvider implements AiConversationProvider {
       }
     }
 
-    const raw = await this.generate(buildTutorSystemPrompt(input), contents);
+    const raw = await this.generate(
+      buildTutorSystemPrompt(input),
+      contents,
+      360
+    );
 
     try {
       const parsed = tutorJsonSchema.parse(extractJsonObject(raw));
@@ -233,9 +309,11 @@ export class GeminiProvider implements AiConversationProvider {
       )
       .join("\n");
 
-    const raw = await this.generate(buildFeedbackSystemPrompt(input), [
-      { role: "user", parts: [{ text: `Transcript:\n${transcript}` }] },
-    ]);
+    const raw = await this.generate(
+      buildFeedbackSystemPrompt(input),
+      [{ role: "user", parts: [{ text: `Transcript:\n${transcript}` }] }],
+      900
+    );
 
     const parsed = feedbackJsonSchema.parse(extractJsonObject(raw));
     return {

@@ -136,23 +136,24 @@ export async function POST(
       )
     );
 
-    await auth.supabase
-      .from("conversations")
-      .update({
-        message_count: detail.messages.length + 2,
-        duration_seconds: Math.min(elapsedSeconds, 14400),
-        ai_provider_used: aiReply.providerId,
-      })
-      .eq("id", conversationId)
-      .eq("user_id", auth.user.id);
-
     const today = new Date().toISOString().slice(0, 10);
-    const { data: existingDaily } = await auth.supabase
-      .from("daily_progress")
-      .select("id, messages_sent")
-      .eq("user_id", auth.user.id)
-      .eq("practice_date", today)
-      .maybeSingle();
+    const [, { data: existingDaily }] = await Promise.all([
+      auth.supabase
+        .from("conversations")
+        .update({
+          message_count: detail.messages.length + 2,
+          duration_seconds: Math.min(elapsedSeconds, 14400),
+          ai_provider_used: aiReply.providerId,
+        })
+        .eq("id", conversationId)
+        .eq("user_id", auth.user.id),
+      auth.supabase
+        .from("daily_progress")
+        .select("id, messages_sent")
+        .eq("user_id", auth.user.id)
+        .eq("practice_date", today)
+        .maybeSingle(),
+    ]);
 
     if (existingDaily) {
       await auth.supabase

@@ -27,6 +27,7 @@ import {
   formatLevelLabel,
   PROFICIENCY_LEVELS,
 } from "@/lib/constants/catalog";
+import { favoriteScenariosSchema } from "@/lib/validation/schemas";
 import type { ConversationMode, ProficiencyLevel, Scenario } from "@/types/domain";
 
 interface ScenarioBrowserProps {
@@ -159,9 +160,9 @@ export function ScenarioBrowser({
     try {
       const saved = window.localStorage.getItem(FAVORITES_STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) {
-          setFavorites(parsed.filter((item) => typeof item === "string"));
+        const parsed = favoriteScenariosSchema.safeParse(JSON.parse(saved));
+        if (parsed.success) {
+          setFavorites(parsed.data);
         }
       }
     } catch {
@@ -291,7 +292,7 @@ export function ScenarioBrowser({
                     src={persona.avatarUrl}
                     alt={`${persona.name} avatar`}
                     fill
-                    unoptimized
+                    sizes="64px"
                     className="object-cover"
                   />
                 </div>

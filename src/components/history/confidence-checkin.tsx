@@ -4,6 +4,7 @@ import { CheckCircle2, Smile } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { confidenceCheckInSchema } from "@/lib/validation/schemas";
 import type { ConfidenceCheckIn } from "@/types/domain";
 
 interface ConfidenceCheckinCardProps {
@@ -35,10 +36,19 @@ export function ConfidenceCheckinCard({
     setError(null);
     setSavedBanner(false);
 
+    const parsed = confidenceCheckInSchema.safeParse({
+      score,
+      note: note.trim() || undefined,
+    });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Please review your check-in.");
+      return;
+    }
+
     if (previewMode) {
       const entry: ConfidenceCheckIn = {
-        score,
-        note: note.trim() || undefined,
+        score: parsed.data.score,
+        note: parsed.data.note,
         recordedAt: new Date().toISOString(),
       };
       setHistory((prev) => [entry, ...prev].slice(0, 10));
@@ -52,7 +62,7 @@ export function ConfidenceCheckinCard({
       const response = await fetch("/api/progress/confidence", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ score, note: note.trim() || undefined }),
+        body: JSON.stringify(parsed.data),
       });
 
       const data = (await response.json()) as {

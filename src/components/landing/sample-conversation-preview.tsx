@@ -32,60 +32,60 @@ const PREVIEW_SCENARIOS: ReadonlyArray<{
   partnerAvatar: string;
   turns: PreviewTurn[];
 }> = [
-  {
-    id: "interview",
-    label: "Job Interview",
-    partnerName: "Daniel",
-    partnerRole: "Interview Partner",
-    partnerAvatar: "/images/avatars/daniel.jpg",
-    turns: [
-      {
-        role: "assistant",
-        text: "Take your time—this is a relaxed space to practise. Could you tell me a little about a project or role you enjoyed recently?",
-      },
-      {
-        role: "user",
-        text: "Thank you. Last year I am work with a small team to build a clinic booking website, and I helped organize our testing.",
-      },
-      {
-        role: "assistant",
-        text: "That sounds like meaningful teamwork, especially organizing testing. What was one challenge your team solved together?",
-        gentleCorrection:
-          'Gentle tip: Since it was last year, you can say "Last year I worked with a small team..."',
-        explanationEn:
-          'Use past tense ("worked") for completed past projects.',
-        explanationAm:
-          'ባለፈው ዓመት ስለተጠናቀቀ ስራ ስናወራ "I am work" ሳይሆን "I worked" (past tense) እንጠቀማለን።',
-      },
-    ],
-  },
-  {
-    id: "everyday",
-    label: "Everyday Conversation",
-    partnerName: "Selam",
-    partnerRole: "Conversation Partner",
-    partnerAvatar: "/images/avatars/selam.jpg",
-    turns: [
-      {
-        role: "assistant",
-        text: "Hey! It is good to talk with you today. How has your week been going so far?",
-      },
-      {
-        role: "user",
-        text: "It has been busy with university classes, but I feel happy because I finished my essay.",
-      },
-      {
-        role: "assistant",
-        text: "Finishing an essay is always a great feeling! What topic did you write about, and how are you planning to rest this weekend?",
-        gentleCorrection: null,
-        explanationEn:
-          'Very natural! "It has been busy..." sounds warm and fluent.',
-        explanationAm:
-          'በጣም ተፈጥሯዊ አገላለጽ ነው! "It has been busy..." ለንግግር በጣም ጥሩ ነው።',
-      },
-    ],
-  },
-];
+    {
+      id: "interview",
+      label: "Job Interview",
+      partnerName: "Daniel",
+      partnerRole: "Interview Partner",
+      partnerAvatar: "/images/avatars/daniel.jpg",
+      turns: [
+        {
+          role: "assistant",
+          text: "Take your time—this is a relaxed space to practise. Could you tell me a little about a project or role you enjoyed recently?",
+        },
+        {
+          role: "user",
+          text: "Thank you. Last year I am work with a small team to build a clinic booking website, and I helped organize our testing.",
+        },
+        {
+          role: "assistant",
+          text: "That sounds like meaningful teamwork, especially organizing testing. What was one challenge your team solved together?",
+          gentleCorrection:
+            'Gentle tip: Since it was last year, you can say "Last year I worked with a small team..."',
+          explanationEn:
+            'Use past tense ("worked") for completed past projects.',
+          explanationAm:
+            'ባለፈው ዓመት ስለተጠናቀቀ ስራ ስናወራ "I am work" ሳይሆን "I worked" (past tense) እንጠቀማለን።',
+        },
+      ],
+    },
+    {
+      id: "everyday",
+      label: "Everyday Conversation",
+      partnerName: "Selam",
+      partnerRole: "Conversation Partner",
+      partnerAvatar: "/images/avatars/selam.jpg",
+      turns: [
+        {
+          role: "assistant",
+          text: "Hey! It is good to talk with you today. How has your week been going so far?",
+        },
+        {
+          role: "user",
+          text: "It has been busy with university classes, but I feel happy because I finished my essay.",
+        },
+        {
+          role: "assistant",
+          text: "Finishing an essay is always a great feeling! What topic did you write about, and how are you planning to rest this weekend?",
+          gentleCorrection: null,
+          explanationEn:
+            'Very natural! "It has been busy..." sounds warm and fluent.',
+          explanationAm:
+            'በጣም ተፈጥሯዊ አገላለጽ ነው! "It has been busy..." ለንግግር በጣም ጥሩ ነው።',
+        },
+      ],
+    },
+  ];
 
 interface SampleConversationPreviewProps {
   showMascot?: boolean;
@@ -164,9 +164,8 @@ export function SampleConversationPreview({
       {/* Top Banner Heading + Peeking Lingora Owl */}
       {hasBanner ? (
         <div
-          className={`relative flex items-end justify-between gap-4 px-2 ${
-            showMascot ? "min-h-[88px] pb-3 pt-2 sm:min-h-[104px] sm:px-3" : "pb-4 pt-1 sm:px-3"
-          }`}
+          className={`relative flex items-end justify-between gap-4 px-2 ${showMascot ? "min-h-[88px] pb-3 pt-2 sm:min-h-[104px] sm:px-3" : "pb-4 pt-1 sm:px-3"
+            }`}
         >
           <div className="relative z-10 max-w-xl pb-1">
             {heading ? (
@@ -227,11 +226,10 @@ export function SampleConversationPreview({
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedId(item.id)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all ${
-                    isSelected
-                      ? "bg-gradient-to-r from-[#5D36DC] to-[#7B52EF] text-white shadow-[0_6px_16px_rgba(101,58,228,0.28)]"
-                      : "border border-[#E5DDF7] bg-[#F2EEFC] text-[#3B2A7A] hover:bg-[#E7DFFB]"
-                  }`}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-all ${isSelected
+                    ? "bg-gradient-to-r from-[#5D36DC] to-[#7B52EF] text-white shadow-[0_6px_16px_rgba(101,58,228,0.28)]"
+                    : "border border-[#E5DDF7] bg-[#F2EEFC] text-[#3B2A7A] hover:bg-[#E7DFFB]"
+                    }`}
                 >
                   <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   {item.label}
@@ -242,11 +240,10 @@ export function SampleConversationPreview({
             <button
               type="button"
               onClick={() => setExplanationLang("am")}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all ${
-                explanationLang === "am"
-                  ? "border-[#5D36DC] bg-[#5D36DC] text-white shadow-[0_4px_12px_rgba(101,58,228,0.22)]"
-                  : "border-[#E3DAF7] bg-[#F8F6FE] text-[#3B2A7A] hover:bg-[#EFEBF9]"
-              }`}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all ${explanationLang === "am"
+                ? "border-[#5D36DC] bg-[#5D36DC] text-white shadow-[0_4px_12px_rgba(101,58,228,0.22)]"
+                : "border-[#E3DAF7] bg-[#F8F6FE] text-[#3B2A7A] hover:bg-[#EFEBF9]"
+                }`}
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               አማርኛ notes
@@ -255,11 +252,10 @@ export function SampleConversationPreview({
             <button
               type="button"
               onClick={() => setExplanationLang("en")}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all ${
-                explanationLang === "en"
-                  ? "border-[#5D36DC] bg-[#5D36DC] text-white shadow-[0_4px_12px_rgba(101,58,228,0.22)]"
-                  : "border-[#E3DAF7] bg-[#F8F6FE] text-[#3B2A7A] hover:bg-[#EFEBF9]"
-              }`}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all ${explanationLang === "en"
+                ? "border-[#5D36DC] bg-[#5D36DC] text-white shadow-[0_4px_12px_rgba(101,58,228,0.22)]"
+                : "border-[#E3DAF7] bg-[#F8F6FE] text-[#3B2A7A] hover:bg-[#EFEBF9]"
+                }`}
             >
               <Globe className="h-3.5 w-3.5" aria-hidden="true" />
               English notes
@@ -277,21 +273,23 @@ export function SampleConversationPreview({
                 className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`flex max-w-[96%] items-end gap-2 sm:max-w-2xl sm:gap-3 ${
-                    isUser ? "flex-row-reverse" : "flex-row"
-                  }`}
+                  className={`flex max-w-[96%] items-end gap-2 sm:max-w-2xl sm:gap-3 ${isUser ? "flex-row-reverse" : "flex-row"
+                    }`}
                 >
                   {/* Avatar */}
                   {isUser ? (
                     <div className="relative h-9 w-9 shrink-0 sm:h-11 sm:w-11">
                       {!userAvatarError ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={userAvatarSrc}
-                          alt="Your profile picture"
-                          onError={() => setUserAvatarError(true)}
-                          className="h-9 w-9 rounded-full border-2 border-[#E6DFFB] bg-[#EFEBF9] object-cover object-top sm:h-11 sm:w-11"
-                        />
+                        <div className="relative h-9 w-9 overflow-hidden rounded-full border-2 border-[#E6DFFB] bg-[#EFEBF9] sm:h-11 sm:w-11">
+                          <Image
+                            src={userAvatarSrc}
+                            alt="Your profile picture"
+                            fill
+                            sizes="44px"
+                            onError={() => setUserAvatarError(true)}
+                            className="object-cover object-top"
+                          />
+                        </div>
                       ) : (
                         <span
                           aria-hidden="true"
@@ -311,7 +309,7 @@ export function SampleConversationPreview({
                         src={active.partnerAvatar}
                         alt={active.partnerName}
                         fill
-                        unoptimized
+                        sizes="44px"
                         className="object-cover"
                       />
                     </div>
@@ -326,16 +324,14 @@ export function SampleConversationPreview({
                     </span>
 
                     <div
-                      className={`flex min-w-0 items-center gap-1.5 sm:gap-2.5 ${
-                        isUser ? "flex-row-reverse" : "flex-row"
-                      }`}
+                      className={`flex min-w-0 items-center gap-1.5 sm:gap-2.5 ${isUser ? "flex-row-reverse" : "flex-row"
+                        }`}
                     >
                       <div
-                        className={`min-w-0 break-words rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed sm:px-5 sm:py-3.5 sm:text-sm ${
-                          isUser
-                            ? "rounded-tr-xs bg-gradient-to-r from-[#5D36DC] to-[#7B52EF] text-white shadow-[0_8px_20px_rgba(101,58,228,0.24)]"
-                            : "rounded-tl-xs bg-[#EEE9FC] text-[#1E1740]"
-                        }`}
+                        className={`min-w-0 break-words rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed sm:px-5 sm:py-3.5 sm:text-sm ${isUser
+                          ? "rounded-tr-xs bg-gradient-to-r from-[#5D36DC] to-[#7B52EF] text-white shadow-[0_8px_20px_rgba(101,58,228,0.24)]"
+                          : "rounded-tl-xs bg-[#EEE9FC] text-[#1E1740]"
+                          }`}
                       >
                         {turn.text}
                       </div>
@@ -353,15 +349,15 @@ export function SampleConversationPreview({
                 </div>
 
                 {!isUser &&
-                (turn.gentleCorrection ||
-                  turn.explanationEn ||
-                  turn.explanationAm) ? (
+                  (turn.gentleCorrection ||
+                    turn.explanationEn ||
+                    turn.explanationAm) ? (
                   <div className="ml-0 mt-2.5 w-full max-w-xl rounded-2xl border border-[#E5DDF8] bg-[#FAF8FF] px-3.5 py-2.5 text-xs leading-relaxed text-[#432C9E] sm:ml-14 sm:w-auto sm:px-4">
                     {turn.gentleCorrection ? (
                       <p className="font-semibold">{turn.gentleCorrection}</p>
                     ) : null}
                     <p className="mt-1 flex items-start gap-1.5 text-[#5C567A]">
-                      
+
                       <span>
                         {explanationLang === "am"
                           ? turn.explanationAm

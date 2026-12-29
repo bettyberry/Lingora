@@ -140,6 +140,7 @@ export function ConversationWorkspace({
   const [isListening, setIsListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState("");
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speechBoundaryTick, setSpeechBoundaryTick] = useState(0);
   const [autoSpeak, setAutoSpeak] = useState(initialMode !== "text");
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
 
@@ -149,6 +150,13 @@ export function ConversationWorkspace({
   const [savingConfidence, setSavingConfidence] = useState(false);
 
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+  const voiceTranscriptRef = useRef("");
+  const voiceInterimRef = useRef("");
+  const shouldKeepListeningRef = useRef(false);
+  const sendOnStopRef = useRef(true);
+  const handleSendRef = useRef<
+    ((textOverride?: string, modalityOverride?: "text" | "voice") => Promise<void>) | null
+  >(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -202,6 +210,8 @@ export function ConversationWorkspace({
     }
 
     return () => {
+      shouldKeepListeningRef.current = false;
+      sendOnStopRef.current = false;
       recognitionRef.current?.stop();
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -237,6 +247,9 @@ export function ConversationWorkspace({
     }
 
     window.speechSynthesis.cancel();
+    if (typeof window.speechSynthesis.resume === "function") {
+      window.speechSynthesis.resume();
+    }
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "en-US";
     utterance.rate = conversation.difficultyLevel === "beginner" ? 0.88 : 0.96;
@@ -258,6 +271,7 @@ export function ConversationWorkspace({
     }
 
     utterance.onstart = () => setIsSpeaking(true);
+    utterance.onboundary = () => setSpeechBoundaryTick((t) => t + 1);
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
     window.speechSynthesis.speak(utterance);
@@ -268,7 +282,7 @@ export function ConversationWorkspace({
     if (nextMode === "voice" || nextMode === "video") {
       setAutoSpeak(true);
     } else {
-      stopListening();
+      stopListening({ sendOnStop: false });
       stopSpeakingAudio();
     }
   }
@@ -294,17 +308,25 @@ export function ConversationWorkspace({
     }
 
     stopSpeakingAudio();
+    voiceTranscriptRef.current = "";
+    voiceInterimRef.current = "";
+    shouldKeepListeningRef.current = true;
+    sendOnStopRef.current = true;
 
     try {
       const recognition = new RecognitionCtor();
       recognition.lang = "en-US";
       recognition.interimResults = true;
-      recognition.continuous = false;
+      recognition.continuous = true;
 
       recognition.onstart = () => {
         setIsListening(true);
         setMicPermission("granted");
-        setInterimTranscript("");
+        const combined = [voiceTranscriptRef.current, voiceInterimRef.current]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+        setInterimTranscript(combined);
       };
 
       recognition.onresult = (event) => {
@@ -321,25 +343,47 @@ export function ConversationWorkspace({
           }
         }
         if (finalChunk.trim()) {
-          setDraft((prev) =>
-            prev.trim() ? `${prev.trim()} ${finalChunk.trim()}` : finalChunk.trim()
-          );
+          voiceTranscriptRef.current = voiceTranscriptRef.current
+            ? `${voiceTranscriptRef.current} ${finalChunk.trim()}`
+            : finalChunk.trim();
+          if (conversationMode === "text") {
+            setDraft((prev) =>
+              prev.trim() ? `${prev.trim()} ${finalChunk.trim()}` : finalChunk.trim()
+            );
+          }
           setLastInputModality("voice");
         }
-        setInterimTranscript(interimChunk.trim());
+        voiceInterimRef.current = interimChunk.trim();
+        const combined = [voiceTranscriptRef.current, voiceInterimRef.current]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+        setInterimTranscript(combined);
       };
 
       recognition.onerror = (event) => {
-        setIsListening(false);
-        setInterimTranscript("");
+        if (event.error === "no-speech" && shouldKeepListeningRef.current) {
+          // Learner paused to think or breathe — keep listening seamlessly.
+          return;
+        }
+        if (event.error === "aborted") {
+          return;
+        }
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          shouldKeepListeningRef.current = false;
+          sendOnStopRef.current = false;
+          setIsListening(false);
+          setInterimTranscript("");
+          voiceTranscriptRef.current = "";
+          voiceInterimRef.current = "";
           setMicPermission("denied");
           setVoiceNotice(
             "Microphone access was denied. Enable microphone permission in your browser settings or type below."
           );
-        } else if (event.error === "no-speech") {
-          setVoiceNotice("No speech detected. Tap the microphone to try again or type below.");
         } else {
+          shouldKeepListeningRef.current = false;
+          setIsListening(false);
+          setInterimTranscript("");
           setVoiceNotice(
             "Voice recognition could not complete. You can retry or continue typing."
           );
@@ -347,19 +391,48 @@ export function ConversationWorkspace({
       };
 
       recognition.onend = () => {
+        if (shouldKeepListeningRef.current) {
+          // Browser auto-stopped after a pause; seamlessly resume and keep transcript.
+          try {
+            recognition.start();
+            return;
+          } catch {
+            shouldKeepListeningRef.current = false;
+          }
+        }
+
         setIsListening(false);
         setInterimTranscript("");
+        const shouldSend = sendOnStopRef.current;
+        sendOnStopRef.current = true;
+        const spoken = [voiceTranscriptRef.current, voiceInterimRef.current]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+        voiceTranscriptRef.current = "";
+        voiceInterimRef.current = "";
+        if (
+          shouldSend &&
+          spoken &&
+          conversationMode !== "text" &&
+          handleSendRef.current
+        ) {
+          void handleSendRef.current(spoken, "voice");
+        }
       };
 
       recognitionRef.current = recognition;
       recognition.start();
     } catch {
+      shouldKeepListeningRef.current = false;
       setIsListening(false);
       setVoiceNotice("Unable to start voice recognition. Continuing in text mode.");
     }
   }
 
-  function stopListening() {
+  function stopListening(options?: { sendOnStop?: boolean }) {
+    shouldKeepListeningRef.current = false;
+    sendOnStopRef.current = options?.sendOnStop ?? true;
     recognitionRef.current?.stop();
     setIsListening(false);
     setInterimTranscript("");
@@ -409,17 +482,20 @@ export function ConversationWorkspace({
     }
   }
 
-  async function handleSend(textOverride?: string) {
+  async function handleSend(
+    textOverride?: string,
+    modalityOverride?: "text" | "voice"
+  ) {
     const content = (textOverride ?? draft).trim();
     if (!content || sending || isCompleted) return;
 
     if (isListening) {
-      stopListening();
+      stopListening({ sendOnStop: false });
     }
 
     setError(null);
     setSending(true);
-    const modality = lastInputModality;
+    const modality = modalityOverride ?? lastInputModality;
 
     try {
       if (previewMode) {
@@ -519,11 +595,13 @@ export function ConversationWorkspace({
     }
   }
 
+  handleSendRef.current = handleSend;
+
   async function handleEndConversation() {
     if (ending || isCompleted) return;
     setError(null);
     setEnding(true);
-    stopListening();
+    stopListening({ sendOnStop: false });
     stopSpeakingAudio();
 
     try {
@@ -598,7 +676,7 @@ export function ConversationWorkspace({
 
   async function handleRestartScenario() {
     setError(null);
-    stopListening();
+    stopListening({ sendOnStop: false });
     stopSpeakingAudio();
 
     if (previewMode) {
@@ -699,14 +777,14 @@ export function ConversationWorkspace({
 
   const recommendedExercises = assessment
     ? [
-        assessment.recommendedNextActivity,
-        assessment.betterExpressions[0]
-          ? `Say aloud twice: "${assessment.betterExpressions[0].naturalPhrase}"`
-          : null,
-        assessment.newVocabulary[0]
-          ? `Use "${assessment.newVocabulary[0].term}" in a sentence about your own week.`
-          : null,
-      ].filter((item): item is string => Boolean(item))
+      assessment.recommendedNextActivity,
+      assessment.betterExpressions[0]
+        ? `Say aloud twice: "${assessment.betterExpressions[0].naturalPhrase}"`
+        : null,
+      assessment.newVocabulary[0]
+        ? `Use "${assessment.newVocabulary[0].term}" in a sentence about your own week.`
+        : null,
+    ].filter((item): item is string => Boolean(item))
     : [];
 
   return (
@@ -735,7 +813,6 @@ export function ConversationWorkspace({
                 src={activeAvatarUrl}
                 alt={`${activePartnerName} avatar`}
                 fill
-                unoptimized
                 sizes="40px"
                 className="object-cover"
               />
@@ -777,11 +854,10 @@ export function ConversationWorkspace({
                     key={item.id}
                     type="button"
                     onClick={() => handleModeChange(item.id)}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 transition-colors ${
-                      active
-                        ? "bg-[#653AE4] text-white"
-                        : "text-[#5C567A] hover:text-[#1E1740]"
-                    }`}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 transition-colors ${active
+                      ? "bg-[#653AE4] text-white"
+                      : "text-[#5C567A] hover:text-[#1E1740]"
+                      }`}
                   >
                     <Icon className="h-3 w-3" aria-hidden="true" />
                     {item.label}
@@ -936,6 +1012,7 @@ export function ConversationWorkspace({
       {!isCompleted ? (
         <AvatarStage
           mode={conversationMode}
+          partnerSlug={activePartnerSlug}
           partnerName={activePartnerName}
           partnerGender={activePartnerGender}
           partnerRole={activePartnerRole}
@@ -947,6 +1024,7 @@ export function ConversationWorkspace({
           isListening={isListening}
           isSpeaking={isSpeaking}
           isThinking={sending}
+          speechBoundaryTick={speechBoundaryTick}
           interimTranscript={interimTranscript}
           sttSupported={sttSupported}
           ttsSupported={ttsSupported}
@@ -978,9 +1056,8 @@ export function ConversationWorkspace({
                 className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`flex max-w-[90%] items-end gap-2 sm:max-w-[80%] ${
-                    isUser ? "flex-row-reverse" : "flex-row"
-                  }`}
+                  className={`flex max-w-[90%] items-end gap-2 sm:max-w-[80%] ${isUser ? "flex-row-reverse" : "flex-row"
+                    }`}
                 >
                   {isUser ? (
                     <span
@@ -998,7 +1075,6 @@ export function ConversationWorkspace({
                         src={activeAvatarUrl}
                         alt=""
                         fill
-                        unoptimized
                         sizes="32px"
                         className="object-cover"
                       />
@@ -1006,11 +1082,10 @@ export function ConversationWorkspace({
                   )}
 
                   <div
-                    className={`min-w-0 break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed sm:px-4 sm:py-3 ${
-                      isUser
-                        ? "rounded-br-xs bg-gradient-to-r from-[#6B4CE6] to-[#7D5FF0] text-white shadow-xs"
-                        : "rounded-bl-xs bg-[#EFEBF9] text-[#1E1740]"
-                    }`}
+                    className={`min-w-0 break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed sm:px-4 sm:py-3 ${isUser
+                      ? "rounded-br-xs bg-gradient-to-r from-[#6B4CE6] to-[#7D5FF0] text-white shadow-xs"
+                      : "rounded-bl-xs bg-[#EFEBF9] text-[#1E1740]"
+                      }`}
                   >
                     {msg.content}
                     {isUser && msg.modality === "voice" ? (
@@ -1039,7 +1114,7 @@ export function ConversationWorkspace({
                     ) : null}
                     {msg.explanationNote ? (
                       <p className="mt-1 flex items-start gap-1.5 text-[#5C567A]">
-                        
+
                         <span>{msg.explanationNote}</span>
                       </p>
                     ) : null}
@@ -1073,11 +1148,10 @@ export function ConversationWorkspace({
                       type="button"
                       onClick={() => handleSaveVocab(item)}
                       disabled={isSaved}
-                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold ${
-                        isSaved
-                          ? "bg-[#EFEBF9] text-[#6B4CE6]"
-                          : "border border-[#DCD4F4] bg-white text-[#1E1740] hover:bg-[#EFEBF9]"
-                      }`}
+                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold ${isSaved
+                        ? "bg-[#EFEBF9] text-[#6B4CE6]"
+                        : "border border-[#DCD4F4] bg-white text-[#1E1740] hover:bg-[#EFEBF9]"
+                        }`}
                     >
                       {isSaved ? (
                         <>
@@ -1157,7 +1231,7 @@ export function ConversationWorkspace({
                 </span>
                 <button
                   type="button"
-                  onClick={stopListening}
+                  onClick={() => stopListening()}
                   className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white px-3 py-1 font-bold text-[#653AE4]"
                 >
                   <Square className="h-3 w-3 fill-current" aria-hidden="true" />
@@ -1169,25 +1243,24 @@ export function ConversationWorkspace({
             <div className="flex items-end gap-2 rounded-[26px] border border-[#DDD4F6] bg-[#FAF9FF] p-2">
               <button
                 type="button"
-                onClick={isListening ? stopListening : startListening}
+                onClick={() => (isListening ? stopListening() : startListening())}
                 disabled={sending || micPermission === "denied"}
                 title={
                   !sttSupported
                     ? "Speech recognition unavailable in this browser — type below"
                     : micPermission === "denied"
-                    ? "Microphone permission denied in browser settings"
-                    : isListening
-                    ? "Stop speaking"
-                    : "Start speaking"
+                      ? "Microphone permission denied in browser settings"
+                      : isListening
+                        ? "Stop speaking"
+                        : "Start speaking"
                 }
                 aria-label={isListening ? "Stop speaking" : "Start speaking"}
-                className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
-                  isListening
-                    ? "bg-[#D94A4A] text-white shadow-sm"
-                    : sttSupported
+                className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all disabled:cursor-not-allowed disabled:opacity-45 ${isListening
+                  ? "bg-[#D94A4A] text-white shadow-sm"
+                  : sttSupported
                     ? "bg-[#EFEBF9] text-[#653AE4] hover:bg-[#E2D9FA]"
                     : "bg-[#EFEBF9] text-[#8E87AB]"
-                }`}
+                  }`}
               >
                 {isListening ? (
                   <Square className="h-4 w-4 fill-current" aria-hidden="true" />
@@ -1346,8 +1419,8 @@ export function ConversationWorkspace({
                   {voiceTurnsUsed
                     ? "You practised spoken turns via speech recognition. Replay any tutor message with the Listen button and shadow the rhythm at your own pace."
                     : sttSupported
-                    ? "This session used text input, so acoustic pronunciation wasn't measured. Tap the microphone in your next session to practise speaking aloud."
-                    : "Acoustic pronunciation scoring isn't supported in this browser; use the Listen buttons on tutor replies to shadow natural rhythm."}
+                      ? "This session used text input, so acoustic pronunciation wasn't measured. Tap the microphone in your next session to practise speaking aloud."
+                      : "Acoustic pronunciation scoring isn't supported in this browser; use the Listen buttons on tutor replies to shadow natural rhythm."}
                 </p>
               </div>
             </div>
@@ -1454,11 +1527,10 @@ export function ConversationWorkspace({
                     type="button"
                     disabled={savingConfidence}
                     onClick={() => void handleSaveConfidence(score)}
-                    className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border text-xs font-bold transition-colors ${
-                      confidenceScore === score
-                        ? "border-[#653AE4] bg-[#653AE4] text-white"
-                        : "border-[#E6E0F8] bg-[#FAF9FF] text-[#1E1740] hover:bg-[#EFEBF9]"
-                    }`}
+                    className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border text-xs font-bold transition-colors ${confidenceScore === score
+                      ? "border-[#653AE4] bg-[#653AE4] text-white"
+                      : "border-[#E6E0F8] bg-[#FAF9FF] text-[#1E1740] hover:bg-[#EFEBF9]"
+                      }`}
                   >
                     {score}
                   </button>

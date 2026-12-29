@@ -136,8 +136,37 @@ export const confidenceCheckInSchema = z.object({
   note: z.string().trim().max(300).optional(),
 });
 
+export const dailyGoalMinutesSchema = z.union([
+  z.literal(5),
+  z.literal(10),
+  z.literal(15),
+  z.literal(20),
+  z.literal(30),
+]);
+
+export const localProfilePrefsSchema = z.object({
+  dailyGoalMinutes: dailyGoalMinutesSchema.default(10),
+  notificationsEnabled: z.boolean().default(true),
+  soundEffectsEnabled: z.boolean().default(true),
+  voicePracticeEnabled: z.boolean().default(true),
+  avatarDataUrl: z
+    .string()
+    .refine(
+      (val) =>
+        val.startsWith("data:image/") ||
+        val.startsWith("/") ||
+        val.startsWith("https://"),
+      "Avatar must be a valid image URL or data URI."
+    )
+    .nullable()
+    .default(null),
+});
+
+export const favoriteScenariosSchema = z.array(z.string().trim().min(1).max(100));
+
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
 export type CreateConversationInput = z.infer<typeof createConversationSchema>;
 export type SendMessageInput = z.infer<typeof sendMessageSchema>;
 export type SaveVocabularyInput = z.infer<typeof saveVocabularySchema>;
 export type PrivacySettingsInput = z.infer<typeof privacySettingsSchema>;
+export type LocalProfilePrefsInput = z.infer<typeof localProfilePrefsSchema>;
