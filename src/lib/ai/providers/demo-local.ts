@@ -63,7 +63,6 @@ function pickScenarioFollowUp(
   const lower = trimmed.toLowerCase();
   const hasQuestion = trimmed.includes("?");
 
-  // Direct, natural reactions to common real-life utterances (works in any scenario)
   const nameMatch = trimmed.match(/\b(?:my name is|i am called|i'm|call me)\s+([A-Za-z]+)/i);
   if (nameMatch && !/^(a|an|the|so|very|good|fine|happy|tired|busy|nervous|studying|working|agree|from|looking|here)$/i.test(nameMatch[1]!)) {
     const heardName = nameMatch[1]!;

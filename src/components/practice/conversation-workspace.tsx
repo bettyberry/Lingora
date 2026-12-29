@@ -151,6 +151,32 @@ export function ConversationWorkspace({
 
   const isInterview = isInterviewScenario(scenarioSlug, conversation.title);
 
+  // Sync saved state whenever switching between previous chats
+  useEffect(() => {
+    setConversation(initialConversation);
+    setMessages(initialMessages);
+    setAssessment(initialAssessment);
+    setActivePartnerSlug(partnerSlug);
+    setActivePartnerName(partnerName);
+    setActivePartnerRole(partnerRole);
+    setActivePartnerGender(partnerGender);
+    setActiveAvatarUrl(partnerAvatarUrl);
+    setDraft("");
+    setSuggestedVocab([]);
+    setInterviewCoachingByMsg({});
+    setInterviewAssessment(null);
+    setError(null);
+  }, [
+    initialConversation,
+    initialMessages,
+    initialAssessment,
+    partnerSlug,
+    partnerName,
+    partnerRole,
+    partnerGender,
+    partnerAvatarUrl,
+  ]);
+
   // Voice capabilities & state (never prompts mic permission until user clicks Start speaking)
   const [sttSupported, setSttSupported] = useState(false);
   const [ttsSupported, setTtsSupported] = useState(false);

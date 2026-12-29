@@ -9,6 +9,7 @@ import {
   Menu,
   MessageCircle,
   Settings,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -25,6 +26,7 @@ interface AppShellProps {
   preferredName?: string | null;
   accountEmail?: string | null;
   aiProviderLabel: string;
+  isAdmin?: boolean;
   children: React.ReactNode;
 }
 
@@ -40,6 +42,7 @@ export function AppShell({
   preferredName,
   accountEmail,
   aiProviderLabel,
+  isAdmin = false,
   children,
 }: AppShellProps) {
   const pathname = usePathname();
@@ -47,12 +50,16 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
+  const navItems = isAdmin
+    ? [...NAV_ITEMS, { href: "/admin", label: "Admin", icon: ShieldCheck }]
+    : NAV_ITEMS;
+
   async function handleSignOut() {
     setSigningOut(true);
     try {
       const supabase = createBrowserSupabaseClient();
       await supabase.auth.signOut();
-      router.push("/");
+      router.replace("/");
       router.refresh();
     } finally {
       setSigningOut(false);
@@ -60,6 +67,14 @@ export function AppShell({
   }
 
   const initials = (preferredName?.trim()?.[0] ?? "L").toUpperCase();
+
+  if (pathname.startsWith("/admin")) {
+    return (
+      <UserAvatarProvider accountEmail={accountEmail} preferredName={preferredName}>
+        {children}
+      </UserAvatarProvider>
+    );
+  }
 
   return (
     <UserAvatarProvider accountEmail={accountEmail} preferredName={preferredName}>
@@ -72,7 +87,7 @@ export function AppShell({
           </div>
 
           <nav aria-label="Primary workspace navigation" className="space-y-1.5">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active =
                 pathname === item.href ||
                 (item.href !== "/dashboard" && pathname.startsWith(item.href));
@@ -150,7 +165,7 @@ export function AppShell({
             className="border-b border-[#E8E2FA] bg-white px-4 py-3 md:hidden"
           >
             <div className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const active =
                   pathname === item.href ||
                   (item.href !== "/dashboard" && pathname.startsWith(item.href));

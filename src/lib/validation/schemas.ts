@@ -164,9 +164,31 @@ export const localProfilePrefsSchema = z.object({
 
 export const favoriteScenariosSchema = z.array(z.string().trim().min(1).max(100));
 
+export const adminUserActionSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("suspend"),
+    reason: z.string().trim().max(240).optional(),
+  }),
+  z.object({
+    action: z.literal("unsuspend"),
+  }),
+  z.object({
+    action: z.literal("set_role"),
+    role: z.enum(["admin", "learner"]),
+  }),
+  z.object({
+    action: z.literal("update_level"),
+    proficiencyLevel: proficiencyLevelSchema,
+  }),
+  z.object({
+    action: z.literal("clear_history"),
+  }),
+]);
+
 export type OnboardingInput = z.infer<typeof onboardingSchema>;
 export type CreateConversationInput = z.infer<typeof createConversationSchema>;
 export type SendMessageInput = z.infer<typeof sendMessageSchema>;
 export type SaveVocabularyInput = z.infer<typeof saveVocabularySchema>;
 export type PrivacySettingsInput = z.infer<typeof privacySettingsSchema>;
 export type LocalProfilePrefsInput = z.infer<typeof localProfilePrefsSchema>;
+export type AdminUserActionInput = z.infer<typeof adminUserActionSchema>;

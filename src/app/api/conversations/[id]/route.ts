@@ -1,7 +1,31 @@
 import { NextResponse } from "next/server";
 import { DEFAULT_PERSONAS } from "@/lib/constants/catalog";
+import { getConversationDetail } from "@/lib/data/queries";
 import { getAuthenticatedContext } from "@/lib/supabase/server";
 import { updateConversationSchema } from "@/lib/validation/schemas";
+
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ id: string }> }
+) {
+  const auth = await getAuthenticatedContext();
+  if (!auth) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id: conversationId } = await context.params;
+  const detail = await getConversationDetail(
+    auth.supabase,
+    auth.user.id,
+    conversationId
+  );
+
+  if (!detail) {
+    return NextResponse.json({ error: "Conversation not found." }, { status: 404 });
+  }
+
+  return NextResponse.json(detail);
+}
 
 export async function PATCH(
   request: Request,

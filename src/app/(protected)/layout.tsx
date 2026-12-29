@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
+import { canAccessAdmin } from "@/lib/auth/admin";
 import { getProfileAndPreferences, resolveUserDisplayName } from "@/lib/data/queries";
 import { getPreviewProfileAndPreferences } from "@/lib/data/preview-data";
 import { getAiProviderConfig, isSupabaseConfigured } from "@/lib/env";
 import { getAuthenticatedContext } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
 
 export default async function ProtectedLayout({
   children,
@@ -19,6 +22,7 @@ export default async function ProtectedLayout({
         preferredName={profile.preferredName}
         accountEmail="alex.preview@lingora.local"
         aiProviderLabel={aiConfig.label}
+        isAdmin
       >
         {children}
       </AppShell>
@@ -42,6 +46,7 @@ export default async function ProtectedLayout({
       preferredName={displayName}
       accountEmail={auth.user.email ?? ""}
       aiProviderLabel={aiConfig.label}
+      isAdmin={canAccessAdmin(auth.user)}
     >
       {children}
     </AppShell>

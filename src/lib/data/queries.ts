@@ -245,7 +245,7 @@ export async function getRecentConversations(
     .from("conversations")
     .select("*, scenarios(*), ai_personas(*)")
     .eq("user_id", userId)
-    .order("created_at", { ascending: false })
+    .order("updated_at", { ascending: false })
     .limit(limit);
 
   if (error || !data) {
