@@ -19,7 +19,6 @@ import {
   Home,
   LogOut,
   Menu,
-  MessageSquare,
   MonitorPlay,
   Play,
   RefreshCw,
@@ -27,7 +26,6 @@ import {
   Search,
   Settings,
   Shield,
-  ShieldCheck,
   ShieldOff,
   Sparkles,
   Trash2,
@@ -48,6 +46,7 @@ import {
   PlatformGrowthChart,
   SkillsDonutChart,
 } from "@/components/admin/admin-charts";
+import { AdminSettingsPanel } from "@/components/admin/admin-settings-panel";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -1915,94 +1914,22 @@ export function AdminDashboard({
           {/* SETTINGS TAB                                                   */}
           {/* ============================================================== */}
           {activeTab === "settings" ? (
-            <div className="space-y-5">
-              <div>
-                <h1 className="text-2xl font-extrabold tracking-tight text-[#140F2D]">
-                  Admin Settings
-                </h1>
-                <p className="mt-0.5 text-sm text-[#6B6488]">
-                  Platform health, environment status, and access configuration.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <Card className="rounded-2xl p-5">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EFEBF9] text-[#5B32D6]">
-                      <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h2 className="text-sm font-extrabold text-[#140F2D]">
-                        Supabase Connection
-                      </h2>
-                      <p className="text-xs text-[#6B6488]">
-                        {previewMode
-                          ? "Running in local preview mode"
-                          : "Connected to live Supabase project"}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-
-                <Card className="rounded-2xl p-5">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                      <MessageSquare className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <div>
-                      <h2 className="text-sm font-extrabold text-[#140F2D]">
-                        AI Coach Provider
-                      </h2>
-                      <p className="text-xs text-[#6B6488]">
-                        Active engine: {aiProviderLabel}
-                      </p>
-                    </div>
-                  </div>
-                </Card>
-
-                <Card className="rounded-2xl p-5">
-                  <h2 className="text-sm font-extrabold text-[#140F2D]">
-                    Admin Allowlist
-                  </h2>
-                  <p className="mt-1.5 text-xs text-[#5C567A]">
-                    Configured emails in{" "}
-                    <code className="rounded bg-[#F6F4FF] px-1.5 py-0.5">
-                      LINGORA_ADMIN_EMAILS
-                    </code>
-                    : <strong>{adminEmailsCount}</strong>
-                  </p>
-                  <p className="mt-2 text-xs text-[#7D7699]">
-                    Admins can also be promoted or demoted directly from the
-                    Users tab using Supabase{" "}
-                    <code className="rounded bg-[#F6F4FF] px-1 py-0.5">
-                      app_metadata.role
-                    </code>
-                    .
-                  </p>
-                </Card>
-
-                <Card className="flex flex-col justify-between rounded-2xl p-5">
-                  <div>
-                    <h2 className="text-sm font-extrabold text-[#140F2D]">
-                      Learner Profile Preferences
-                    </h2>
-                    <p className="mt-1.5 text-xs text-[#5C567A]">
-                      Update your personal photo, display name, and learning
-                      goals.
-                    </p>
-                  </div>
-                  <div className="mt-4">
-                    <Link
-                      href="/settings"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-[#5B32D6] hover:underline"
-                    >
-                      Open Profile Settings
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                </Card>
-              </div>
-            </div>
+            <AdminSettingsPanel
+              previewMode={previewMode}
+              serviceRoleConfigured={initialData.serviceRoleConfigured}
+              aiProviderLabel={aiProviderLabel}
+              adminEmailsCount={adminEmailsCount}
+              users={users}
+              currentAdminId={currentAdminId}
+              totalSessions={computedStats.totalSessions}
+              refreshing={refreshing}
+              onRefresh={() => void refreshDashboard()}
+              onManageAdmins={() => {
+                setStatusFilter("admins");
+                selectTab("users");
+              }}
+              onNotify={(type, text) => setFeedback({ type, text })}
+            />
           ) : null}
 
           {/* ============================================================== */}
