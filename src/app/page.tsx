@@ -44,7 +44,7 @@ const FEATURE_STRIP = [
 
 export default async function LandingPage() {
   const auth = await getAuthenticatedContext();
-  const primaryHref = auth ? "/dashboard" : "/auth/sign-up";
+  const primaryHref = "/auth/sign-in";
 
   const showcaseOrder = ["en", "es", "fr", "de", "ja"] as const;
   const showcaseLanguages = showcaseOrder
@@ -90,7 +90,7 @@ export default async function LandingPage() {
                 >
                   Log in
                 </LinkButton>
-                <LinkButton href="/auth/sign-up" size="sm" className="px-3.5 sm:px-5">
+                <LinkButton href="/auth/sign-in" size="sm" className="px-3.5 sm:px-5">
                   Get Started
                 </LinkButton>
               </>
