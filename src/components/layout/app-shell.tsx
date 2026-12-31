@@ -78,10 +78,10 @@ export function AppShell({
 
   return (
     <UserAvatarProvider accountEmail={accountEmail} preferredName={preferredName}>
-      <div className="min-h-screen bg-[#F6F4FF] text-[#1E1740] md:flex">
-      {/* Deep Royal Violet Left Sidebar matching reference */}
-      <aside className="relative hidden w-60 shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-b from-[#4527A0] via-[#3B2190] to-[#2D1773] px-4 py-6 text-white md:flex">
-        <div className="space-y-8">
+      <div className="min-h-screen bg-[#F6F4FF] text-[#1E1740]">
+      {/* Deep Royal Violet Left Sidebar (fixed so it stays stationary while scrolling) */}
+      <aside className="hidden bg-gradient-to-b from-[#4527A0] via-[#3B2190] to-[#2D1773] px-4 py-5 text-white md:fixed md:inset-y-0 md:left-0 md:z-30 md:flex md:w-60 md:flex-col md:justify-between md:overflow-x-hidden md:overflow-y-auto">
+        <div className="space-y-6">
           <div className="px-2">
             <BrandMark href="/dashboard" tone="light" />
           </div>
@@ -96,7 +96,7 @@ export function AppShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-3 px-4 py-3 text-sm font-semibold transition-all ${
+                  className={`flex items-center gap-3 px-4 py-2.5 text-sm font-semibold transition-all ${
                     active
                       ? "-mr-4 rounded-l-2xl bg-[#F6F4FF] text-[#3B2190] shadow-xs"
                       : "rounded-2xl text-[#DFD8FC] hover:bg-white/10 hover:text-white"
@@ -110,8 +110,8 @@ export function AppShell({
           </nav>
         </div>
 
-        <div className="space-y-3">
-          <div className="rounded-2xl border border-white/10 bg-white/10 px-3.5 py-3.5 text-center backdrop-blur-xs">
+        <div className="space-y-3 pt-4">
+          <div className="rounded-2xl border border-white/10 bg-white/10 px-3.5 py-3 text-center backdrop-blur-xs">
             <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#FFB020]/20 text-[#FFB020]">
               <Flame className="h-5 w-5" aria-hidden="true" />
             </span>
@@ -134,7 +134,7 @@ export function AppShell({
       </aside>
 
       {/* Main Content Canvas */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip pb-24 md:pb-0">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col overflow-x-clip pb-24 md:pb-0 md:pl-60">
         {/* Mobile Top Header */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E8E2FA] bg-[#F6F4FF]/95 px-4 py-3 backdrop-blur-xs md:hidden">
           <BrandMark href="/dashboard" size="sm" />

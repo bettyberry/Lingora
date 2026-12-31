@@ -15,7 +15,10 @@ import {
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { PrivacySettingsForm } from "@/components/settings/privacy-settings-form";
-import { useUserAvatar } from "@/components/providers/user-avatar-provider";
+import {
+  getAvatarColorClass,
+  useUserAvatar,
+} from "@/components/providers/user-avatar-provider";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -52,7 +55,6 @@ interface LocalPreferences {
   avatarDataUrl: string | null;
 }
 
-const DEFAULT_AVATAR_SRC = "/images/avatars/profile-default.jpg";
 const DAILY_GOAL_OPTIONS = [5, 10, 15, 20, 30] as const;
 
 const DEFAULT_LOCAL_PREFS: LocalPreferences = {
@@ -271,7 +273,8 @@ export function ProfileSettingsView({
     .join("")
     .toUpperCase();
 
-  const avatarSrc = localPrefs.avatarDataUrl || DEFAULT_AVATAR_SRC;
+  const avatarSrc = localPrefs.avatarDataUrl;
+  const avatarColorClass = getAvatarColorClass(accountEmail || resolvedName);
   const activeLanguage =
     SUPPORTED_LANGUAGES.find((l) => l.code === targetLang) ??
     SUPPORTED_LANGUAGES[0]!;
@@ -283,7 +286,7 @@ export function ProfileSettingsView({
   );
 
   function renderAvatar(sizeClass: string, textClass: string, pxSize = 96) {
-    if (!avatarLoadError) {
+    if (avatarSrc && !avatarLoadError) {
       return (
         <span className={`relative block ${sizeClass} shrink-0 overflow-hidden rounded-full`}>
           <Image
@@ -302,7 +305,7 @@ export function ProfileSettingsView({
     return (
       <span
         aria-hidden="true"
-        className={`flex ${sizeClass} items-center justify-center rounded-full bg-gradient-to-br from-[#653AE4] to-[#8C6FF7] ${textClass} font-bold text-white`}
+        className={`flex ${sizeClass} shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${avatarColorClass} ${textClass} font-bold text-white`}
       >
         {initials || "L"}
       </span>
@@ -349,8 +352,17 @@ export function ProfileSettingsView({
       <Card className="p-6 sm:p-7">
         <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
           <div className="flex min-w-0 items-center gap-4 sm:gap-5">
-            <div className="shrink-0 rounded-full border-4 border-[#F3EFFF] bg-[#FAF9FF] shadow-[0_6px_20px_rgba(107,76,230,0.10)]">
+            <div className="relative shrink-0 rounded-full border-4 border-[#F3EFFF] bg-[#FAF9FF] shadow-[0_6px_20px_rgba(107,76,230,0.10)]">
               {renderAvatar("h-20 w-20 sm:h-24 sm:w-24", "text-2xl", 96)}
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title="Upload profile photo"
+                aria-label="Upload profile photo"
+                className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-[#653AE4] text-white shadow-sm transition-transform hover:scale-105 hover:bg-[#542CD1]"
+              >
+                <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
             </div>
 
             <div className="min-w-0">
@@ -378,6 +390,13 @@ export function ProfileSettingsView({
             Edit Profile
           </button>
         </div>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleAvatarUpload}
+          className="hidden"
+        />
       </Card>
 
       {/* Main 2-Column Preferences Grid matching Dashboard & Progress */}
@@ -688,20 +707,13 @@ export function ProfileSettingsView({
               </div>
 
               <div className="flex items-center gap-2">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/*"
-                  onChange={handleAvatarUpload}
-                  className="hidden"
-                />
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   className={buttonClasses("outline", "sm")}
                 >
                   <Camera className="h-3.5 w-3.5 text-[#653AE4]" aria-hidden="true" />
-                  Change photo
+                  {localPrefs.avatarDataUrl ? "Change photo" : "Upload photo"}
                 </button>
                 {localPrefs.avatarDataUrl ? (
                   <button
@@ -713,7 +725,7 @@ export function ProfileSettingsView({
                     className={buttonClasses("ghost", "sm")}
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    Reset
+                    Remove
                   </button>
                 ) : null}
               </div>
