@@ -44,15 +44,21 @@ export async function POST(request: Request) {
       );
     }
 
-    const scenario = await getScenarioBySlug(auth.supabase, parsed.data.scenarioSlug);
+    const [scenario, { profile, preferences }, personaRes] = await Promise.all([
+      getScenarioBySlug(auth.supabase, parsed.data.scenarioSlug),
+      getProfileAndPreferences(auth.supabase, auth.user.id),
+      parsed.data.personaSlug
+        ? auth.supabase
+            .from("ai_personas")
+            .select("id")
+            .eq("slug", parsed.data.personaSlug)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]);
+
     if (!scenario) {
       return NextResponse.json({ error: "Scenario not found." }, { status: 404 });
     }
-
-    const { profile, preferences } = await getProfileAndPreferences(
-      auth.supabase,
-      auth.user.id
-    );
 
     if (!profile) {
       const metadataName =
@@ -89,14 +95,8 @@ export async function POST(request: Request) {
 
     let resolvedPersonaId: string | null = scenario.personaId ?? null;
     if (parsed.data.personaSlug) {
-      const { data: dbPersona } = await auth.supabase
-        .from("ai_personas")
-        .select("id")
-        .eq("slug", parsed.data.personaSlug)
-        .maybeSingle();
-
-      if (dbPersona?.id) {
-        resolvedPersonaId = String(dbPersona.id);
+      if (personaRes.data?.id) {
+        resolvedPersonaId = String(personaRes.data.id);
       } else {
         const localPersona = DEFAULT_PERSONAS.find(
           (p) => p.slug === parsed.data.personaSlug

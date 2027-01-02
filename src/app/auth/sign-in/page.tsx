@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import AuthLoading from "@/app/auth/loading";
 import { AuthSplitShell } from "@/components/auth/auth-split-shell";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { signInSchema } from "@/lib/validation/schemas";
@@ -85,7 +86,6 @@ function SignInForm() {
           ? nextPath
           : "/dashboard";
       router.push(safeNext);
-      router.refresh();
     } catch (err) {
       setServerError(
         err instanceof Error
@@ -286,7 +286,7 @@ function SignInForm() {
 
 export default function SignInPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#EFE8FE]" />}>
+    <Suspense fallback={<AuthLoading />}>
       <SignInForm />
     </Suspense>
   );

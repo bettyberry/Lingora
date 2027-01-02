@@ -274,6 +274,7 @@ export default async function HistoryPage() {
                 src="/images/lingora-owl-hero.png"
                 alt=""
                 fill
+                sizes="56px"
                 className="object-contain p-1"
               />
             </div>

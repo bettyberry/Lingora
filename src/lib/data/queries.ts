@@ -200,28 +200,67 @@ export const getProfileAndPreferences = cache(
   }
 );
 
+const SCENARIOS_CACHE_TTL_MS = 5 * 60 * 1000;
+const scenariosCache = new Map<string, { expiresAt: number; data: Scenario[] }>();
+const scenariosInFlight = new Map<string, Promise<Scenario[]>>();
+
+const SCENARIO_LIST_SELECT =
+  "id, slug, title, description, category, target_language_code, recommended_level, persona_id, opening_prompt, suggested_starters, estimated_minutes, sort_order";
+const PERSONA_LIST_SELECT = "id, slug, name, role_title, tone, bio";
+
 export async function getScenariosCatalog(
   supabase: SupabaseClient,
   targetLanguageCode = "en"
 ): Promise<Scenario[]> {
-  const { data, error } = await supabase
-    .from("scenarios")
-    .select("*, ai_personas(*)")
-    .eq("is_active", true)
-    .eq("target_language_code", targetLanguageCode)
-    .order("sort_order", { ascending: true });
-
-  if (error || !data || data.length === 0) {
-    return [...DEFAULT_SCENARIOS];
+  const now = Date.now();
+  const cached = scenariosCache.get(targetLanguageCode);
+  if (cached && cached.expiresAt > now) {
+    return cached.data;
   }
 
-  return data.map((row) => mapScenario(row));
+  const pending = scenariosInFlight.get(targetLanguageCode);
+  if (pending) {
+    return pending;
+  }
+
+  const request = (async (): Promise<Scenario[]> => {
+    try {
+      const { data, error } = await supabase
+        .from("scenarios")
+        .select(`*, ai_personas(${PERSONA_LIST_SELECT})`)
+        .eq("is_active", true)
+        .eq("target_language_code", targetLanguageCode)
+        .order("sort_order", { ascending: true });
+
+      if (error || !data || data.length === 0) {
+        return [...DEFAULT_SCENARIOS];
+      }
+
+      const mapped = data.map((row) => mapScenario(row));
+      scenariosCache.set(targetLanguageCode, {
+        expiresAt: Date.now() + SCENARIOS_CACHE_TTL_MS,
+        data: mapped,
+      });
+      return mapped;
+    } finally {
+      scenariosInFlight.delete(targetLanguageCode);
+    }
+  })();
+
+  scenariosInFlight.set(targetLanguageCode, request);
+  return request;
 }
 
 export async function getScenarioBySlug(
   supabase: SupabaseClient,
   slug: string
 ): Promise<Scenario | null> {
+  const cached = scenariosCache.get("en");
+  if (cached && cached.expiresAt > Date.now()) {
+    const hit = cached.data.find((s) => s.slug === slug);
+    if (hit) return hit;
+  }
+
   const { data } = await supabase
     .from("scenarios")
     .select("*, ai_personas(*)")
@@ -236,24 +275,28 @@ export async function getScenarioBySlug(
   return DEFAULT_SCENARIOS.find((s) => s.slug === slug) ?? null;
 }
 
-export async function getRecentConversations(
-  supabase: SupabaseClient,
-  userId: string,
-  limit = 10
-): Promise<Conversation[]> {
-  const { data, error } = await supabase
-    .from("conversations")
-    .select("*, scenarios(*), ai_personas(*)")
-    .eq("user_id", userId)
-    .order("updated_at", { ascending: false })
-    .limit(limit);
+export const getRecentConversations = cache(
+  async (
+    supabase: SupabaseClient,
+    userId: string,
+    limit = 10
+  ): Promise<Conversation[]> => {
+    const { data, error } = await supabase
+      .from("conversations")
+      .select(
+        `*, scenarios(${SCENARIO_LIST_SELECT}), ai_personas(${PERSONA_LIST_SELECT})`
+      )
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false })
+      .limit(limit);
 
-  if (error || !data) {
-    return [];
+    if (error || !data) {
+      return [];
+    }
+
+    return data.map((row) => mapConversation(row));
   }
-
-  return data.map((row) => mapConversation(row));
-}
+);
 
 export async function getConversationDetail(
   supabase: SupabaseClient,
@@ -348,27 +391,37 @@ export async function getUserVocabularyEntries(
     });
 }
 
-export async function getProgressSummary(
-  supabase: SupabaseClient,
-  userId: string
-): Promise<{
-  totalSessions: number;
-  completedSessions: number;
-  totalPracticeMinutes: number;
-  vocabularySavedCount: number;
-  vocabularyLearnedCount: number;
-  recentDailyProgress: DailyProgress[];
-}> {
-  const [{ data: conversations }, { data: vocabEntries }, { data: dailyRows }] =
-    await Promise.all([
+export const getProgressSummary = cache(
+  async (
+    supabase: SupabaseClient,
+    userId: string
+  ): Promise<{
+    totalSessions: number;
+    completedSessions: number;
+    totalPracticeMinutes: number;
+    vocabularySavedCount: number;
+    vocabularyLearnedCount: number;
+    recentDailyProgress: DailyProgress[];
+  }> => {
+    const [
+      { data: conversations },
+      { count: vocabularySavedCount },
+      { count: vocabularyLearnedCount },
+      { data: dailyRows },
+    ] = await Promise.all([
       supabase
         .from("conversations")
         .select("status, duration_seconds")
         .eq("user_id", userId),
       supabase
         .from("user_vocabulary")
-        .select("status")
+        .select("id", { count: "exact", head: true })
         .eq("user_id", userId),
+      supabase
+        .from("user_vocabulary")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("status", "learned"),
       supabase
         .from("daily_progress")
         .select("*")
@@ -377,37 +430,34 @@ export async function getProgressSummary(
         .limit(14),
     ]);
 
-  const convList = conversations ?? [];
-  const totalSessions = convList.length;
-  const completedSessions = convList.filter((c) => c.status === "completed").length;
-  const totalSeconds = convList.reduce(
-    (sum, c) => sum + Number(c.duration_seconds ?? 0),
-    0
-  );
+    const convList = conversations ?? [];
+    const totalSessions = convList.length;
+    const completedSessions = convList.filter(
+      (c) => c.status === "completed"
+    ).length;
+    const totalSeconds = convList.reduce(
+      (sum, c) => sum + Number(c.duration_seconds ?? 0),
+      0
+    );
 
-  const vocabList = vocabEntries ?? [];
-  const vocabularySavedCount = vocabList.length;
-  const vocabularyLearnedCount = vocabList.filter(
-    (v) => v.status === "learned"
-  ).length;
+    const recentDailyProgress: DailyProgress[] = (dailyRows ?? []).map((row) => ({
+      id: String(row.id),
+      userId: String(row.user_id),
+      practiceDate: String(row.practice_date),
+      sessionsCompleted: Number(row.sessions_completed ?? 0),
+      practiceSeconds: Number(row.practice_seconds ?? 0),
+      messagesSent: Number(row.messages_sent ?? 0),
+      wordsSaved: Number(row.words_saved ?? 0),
+      wordsLearned: Number(row.words_learned ?? 0),
+    }));
 
-  const recentDailyProgress: DailyProgress[] = (dailyRows ?? []).map((row) => ({
-    id: String(row.id),
-    userId: String(row.user_id),
-    practiceDate: String(row.practice_date),
-    sessionsCompleted: Number(row.sessions_completed ?? 0),
-    practiceSeconds: Number(row.practice_seconds ?? 0),
-    messagesSent: Number(row.messages_sent ?? 0),
-    wordsSaved: Number(row.words_saved ?? 0),
-    wordsLearned: Number(row.words_learned ?? 0),
-  }));
-
-  return {
-    totalSessions,
-    completedSessions,
-    totalPracticeMinutes: Math.round(totalSeconds / 60),
-    vocabularySavedCount,
-    vocabularyLearnedCount,
-    recentDailyProgress,
-  };
-}
+    return {
+      totalSessions,
+      completedSessions,
+      totalPracticeMinutes: Math.round(totalSeconds / 60),
+      vocabularySavedCount: vocabularySavedCount ?? 0,
+      vocabularyLearnedCount: vocabularyLearnedCount ?? 0,
+      recentDailyProgress,
+    };
+  }
+);

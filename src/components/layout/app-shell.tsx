@@ -60,7 +60,6 @@ export function AppShell({
       const supabase = createBrowserSupabaseClient();
       await supabase.auth.signOut();
       router.replace("/");
-      router.refresh();
     } finally {
       setSigningOut(false);
     }

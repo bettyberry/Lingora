@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 2678400,
   },
   experimental: {
-    optimizePackageImports: ["lucide-react"],
+    optimizePackageImports: ["lucide-react", "@supabase/supabase-js", "@supabase/ssr", "zod"],
   },
   headers: async () => [
     {

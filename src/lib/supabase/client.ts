@@ -1,6 +1,13 @@
 import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+let cachedBrowserClient: SupabaseClient | null = null;
 
 export function createBrowserSupabaseClient() {
+  if (cachedBrowserClient) {
+    return cachedBrowserClient;
+  }
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -21,5 +28,6 @@ export function createBrowserSupabaseClient() {
     );
   }
 
-  return createBrowserClient(url, anonKey);
+  cachedBrowserClient = createBrowserClient(url, anonKey);
+  return cachedBrowserClient;
 }

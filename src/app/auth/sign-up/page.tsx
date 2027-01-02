@@ -68,7 +68,6 @@ export default function SignUpPage() {
         }
 
         router.push("/dashboard");
-        router.refresh();
         return;
       }
 
@@ -91,7 +90,6 @@ export default function SignUpPage() {
 
       if (data.session) {
         router.push("/dashboard");
-        router.refresh();
         return;
       }
 

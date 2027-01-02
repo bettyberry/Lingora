@@ -17,7 +17,6 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LanguageBadge } from "@/components/ui/language-badge";
 import { SUPPORTED_LANGUAGES } from "@/lib/constants/catalog";
-import { getAuthenticatedContext } from "@/lib/supabase/server";
 
 const FEATURE_STRIP = [
   {
@@ -42,8 +41,7 @@ const FEATURE_STRIP = [
   },
 ];
 
-export default async function LandingPage() {
-  const auth = await getAuthenticatedContext();
+export default function LandingPage() {
   const primaryHref = "/auth/sign-in";
 
   const showcaseOrder = ["en", "es", "fr", "de", "ja"] as const;
@@ -76,25 +74,17 @@ export default async function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {auth ? (
-              <LinkButton href="/auth/sign-in" size="sm" className="px-3.5 sm:px-5">
-                Sign in
-              </LinkButton>
-            ) : (
-              <>
-                <LinkButton
-                  href="/auth/sign-in"
-                  variant="outline"
-                  size="sm"
-                  className="border-[#E5DDF9] bg-white/85 px-3.5 sm:px-5"
-                >
-                  Log in
-                </LinkButton>
-                <LinkButton href="/auth/sign-in" size="sm" className="px-3.5 sm:px-5">
-                  Get Started
-                </LinkButton>
-              </>
-            )}
+            <LinkButton
+              href="/auth/sign-in"
+              variant="outline"
+              size="sm"
+              className="border-[#E5DDF9] bg-white/85 px-3.5 sm:px-5"
+            >
+              Log in
+            </LinkButton>
+            <LinkButton href="/auth/sign-in" size="sm" className="px-3.5 sm:px-5">
+              Get Started
+            </LinkButton>
           </div>
         </div>
       </header>
@@ -161,6 +151,7 @@ export default async function LandingPage() {
                     alt="Friendly purple Lingora owl mascot wearing headphones on a leafy branch"
                     fill
                     priority
+                    sizes="(max-width: 1024px) 100vw, 540px"
                     className="object-contain object-center lg:object-right"
                   />
                 </div>
@@ -226,6 +217,7 @@ export default async function LandingPage() {
                   src="/images/lingora-landmarks.jpg"
                   alt="Pastel illustration of landmarks and river scenery"
                   fill
+                  sizes="(max-width: 1024px) 100vw, 640px"
                   className="object-cover object-[28%_55%]"
                 />
                 <div className="absolute right-6 top-5 inline-flex items-center gap-2.5 rounded-full bg-white/95 px-4 py-2 text-sm font-bold text-[#1E1740] shadow-[0_8px_24px_rgba(30,23,64,0.12)] sm:text-base">
@@ -330,6 +322,7 @@ export default async function LandingPage() {
                   src="/images/testimonial-sarah.svg"
                   alt="Sarah M."
                   fill
+                  sizes="96px"
                   unoptimized
                   className="object-cover"
                 />
