@@ -261,11 +261,11 @@ export function extractInterviewContextFromHistory(
   }
 
   let experienceLevel: string | null = null;
-  if (/\b(senior|lead|principal|staff|5\+\s*years|6\s*years|7\s*years|8\s*years)\b/.test(combined)) {
+  if (/\b(senior|lead|principal|staff|5\s*\+\s*years|6\s*years|7\s*years|8\s*years)\b/.test(combined)) {
     experienceLevel = "Senior";
   } else if (/\b(mid[\s-]?level|intermediate|2\s*[-–to]+\s*5\s*years|3\s*years|4\s*years)\b/.test(combined)) {
     experienceLevel = "Mid-level";
-  } else if (/\b(junior|1\s*year|2\s*years|recent grad|graduate|entry[\s-]?level|intern|beginner|student|no experience)\b/.test(combined)) {
+  } else if (/\b(junior|0\s*[-–to]+\s*2\s*years|1\s*year|2\s*years|recent grad|graduate|entry[\s-]?level|intern|beginner|student|no experience)\b/.test(combined)) {
     experienceLevel = /\b(intern|entry[\s-]?level|no experience|student)\b/.test(combined)
       ? "Entry-level"
       : "Junior";

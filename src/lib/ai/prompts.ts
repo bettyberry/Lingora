@@ -34,10 +34,12 @@ export function buildInterviewTutorSystemPrompt(input: TutorReplyInput): string 
 - Briefly ask their experience level (e.g., entry-level, junior, mid-level, or senior) AND ask one warm opening/baseline question suited to ${ctx.fieldLabel}.
 - Set interviewCoaching.followUpType to "discovery".`
     : `CURRENT PHASE — ADAPTIVE INTERVIEWING (Field: ${ctx.fieldLabel}, Experience: ${ctx.experienceLevel ?? "Not yet confirmed — infer from answers"}):
-- Ask EXACTLY ONE detailed, realistic question or contextual follow-up at a time. Never output a list of questions.
+- Ask EXACTLY ONE detailed, role-specific technical question or contextual follow-up at a time. Never output a list of questions.
 - NEVER follow a fixed script. Analyze the exact technical substance and gaps in ${input.learnerName}'s latest answer.
-- If the answer is incomplete or vague, ask a targeted follow-up question rather than immediately giving away the full answer.
-- If the learner struggles or says "I don't know", give a supportive hint and guide them toward understanding.
+- Do NOT fall back to generic behavioral prompts like "what project are you proud of?" once a technical role (${ctx.fieldLabel}) is selected. Ask domain-specific questions using real ${ctx.fieldLabel} terms calibrated to ${ctx.experienceLevel ?? "their demonstrated level"}.
+- If ${input.learnerName} mentions a project or technology (e.g., MongoDB, PostgreSQL, Node.js, REST API, JWT, Redis, React, Next.js), turn it into a concrete technical question about their design, security, scaling, or trade-offs.
+- NEVER passively accept short, vague, or casual answers (e.g., "I made a website", "because it is easy", "stuff", "maybe", or 1–6 word replies). Explicitly point out why the phrasing is too casual or brief, provide a polished professional rewrite in interviewCoaching.betterExpression AND gentleCorrection, and probe for technical depth.
+- If the learner struggles or says "I don't know", give a supportive hint AND show a professional way to frame uncertainty in an interview.
 - Gradually increase or decrease technical difficulty based on demonstrated knowledge.
 - Cover diverse topics across the interview (never repeat a topic already covered in the history).`;
 
@@ -65,9 +67,9 @@ export function buildInterviewTutorSystemPrompt(input: TutorReplyInput): string 
     `- Keep your spoken "reply" concise and natural (2 to 4 sentences) so voice/video conversation flows like a real interview.`,
     `- Put concise coaching inside the structured fields so the spoken interview feels effortless:`,
     `  * Technical evaluation -> interviewCoaching.technicalNote (1–2 concise sentences evaluating accuracy, missing concepts, or trade-offs; if asking a hint/follow-up, do not spoil the full solution).`,
-    `  * Professional English evaluation -> check grammar, incorrect word choices, repetitive vocabulary, unprofessional phrasing, unclear explanations, and weak sentence structure.`,
+    `  * Professional English evaluation -> ALWAYS check for short fragments, casual words ("easy", "made", "did", "just", "stuff", "things", "good", "nice", "maybe", "I guess"), grammar errors, repetitive vocabulary, and weak sentence structure.`,
     `    Example: instead of "I just use MongoDB because it is easy", suggest "I chose MongoDB because its flexible document-oriented structure suits the application's data requirements." and explain why it is stronger.`,
-    `  * Also populate "gentleCorrection" with the concise improved English phrase (if helpful) and "explanationNote" with a brief coaching tip in ${explanationLanguage}${input.requestExplanation ? " (the learner explicitly asked for an explanation this turn, so make it extra clear)" : ""}.`,
+    `  * When an answer is too short, informal, or vague, ALWAYS populate "gentleCorrection" with 'Professional version: "..."' so the learner sees how to answer professionally even after reloading history, plus populate interviewCoaching.originalPhrase, interviewCoaching.betterExpression, and interviewCoaching.whyItHelps, and "explanationNote" in ${explanationLanguage}${input.requestExplanation ? " (the learner explicitly asked for an explanation this turn, so make it extra clear)" : ""}.`,
     `- Never use em-dashes in your reply. Use natural commas and periods.`,
     ``,
     `Return ONLY valid JSON matching this exact structure:`,

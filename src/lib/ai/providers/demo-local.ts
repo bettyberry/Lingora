@@ -1,3 +1,8 @@
+import { isInterviewScenario } from "@/lib/ai/interview";
+import {
+  generateLocalInterviewFeedback,
+  generateLocalInterviewReply,
+} from "@/lib/ai/interview-local";
 import type {
   AiConversationProvider,
   SessionFeedbackInput,
@@ -337,6 +342,10 @@ export class DemoLocalProvider implements AiConversationProvider {
   readonly modelName = "lingora-guided-v1";
 
   async generateTutorReply(input: TutorReplyInput): Promise<TutorReplyOutput> {
+    if (isInterviewScenario(input.scenarioSlug, input.scenarioTitle)) {
+      return generateLocalInterviewReply(input);
+    }
+
     const turnCount = input.history.filter((m) => m.role === "user").length;
     const fix = detectCommonGentleFix(input.latestUserMessage);
     const { reply, vocab } = pickScenarioFollowUp(
@@ -374,6 +383,10 @@ export class DemoLocalProvider implements AiConversationProvider {
   async generateSessionFeedback(
     input: SessionFeedbackInput
   ): Promise<SessionFeedbackOutput> {
+    if (isInterviewScenario(input.scenarioSlug, input.scenarioTitle)) {
+      return generateLocalInterviewFeedback(input);
+    }
+
     const userMessages = input.history.filter((m) => m.role === "user");
     const totalWords = userMessages.reduce(
       (sum, msg) => sum + msg.content.trim().split(/\s+/).filter(Boolean).length,

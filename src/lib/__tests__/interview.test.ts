@@ -14,6 +14,7 @@ import {
   buildInterviewTutorSystemPrompt,
   buildTutorSystemPrompt,
 } from "@/lib/ai/prompts";
+import { DemoLocalProvider } from "@/lib/ai/providers/demo-local";
 import { GeminiProvider } from "@/lib/ai/providers/gemini";
 import { feedbackJsonSchema, tutorJsonSchema } from "@/lib/ai/schemas";
 
@@ -351,5 +352,125 @@ describe("AI Mock Interview Coach — Zod schemas & Gemini parsing", () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe("Local guided interview coach — role-specific & professional English enforcement", () => {
+  it("asks Backend technical questions calibrated to experience level instead of generic project prompts", async () => {
+    const provider = new DemoLocalProvider();
+
+    const junior = await provider.generateTutorReply({
+      learnerName: "Betelhem",
+      targetLanguageCode: "en",
+      explanationLanguageCode: "en",
+      proficiencyLevel: "intermediate",
+      learningGoals: ["job_interviews"],
+      learningStyle: "goal_focused",
+      scenarioSlug: INTERVIEW_SCENARIO_SLUG,
+      scenarioTitle: "Job Interview Practice",
+      scenarioInstructions: "Coach adaptively.",
+      personaName: "Daniel",
+      personaTone: "Supportive",
+      history: [{ role: "assistant", content: "What role would you like to practice?" }],
+      latestUserMessage: "I would like to practice a Backend Developer interview. My experience level is Junior (0–2 years).",
+    });
+
+    expect(junior.reply.toLowerCase()).not.toContain("proud of");
+    expect(junior.reply).toMatch(/HTTP|status code|REST|authentication|SQL/i);
+    expect(junior.interviewCoaching?.followUpType).toBe("discovery");
+
+    const senior = await provider.generateTutorReply({
+      learnerName: "Betelhem",
+      targetLanguageCode: "en",
+      explanationLanguageCode: "en",
+      proficiencyLevel: "advanced",
+      learningGoals: ["job_interviews"],
+      learningStyle: "goal_focused",
+      scenarioSlug: INTERVIEW_SCENARIO_SLUG,
+      scenarioTitle: "Job Interview Practice",
+      scenarioInstructions: "Coach adaptively.",
+      personaName: "Daniel",
+      personaTone: "Supportive",
+      history: [{ role: "assistant", content: "What role would you like to practice?" }],
+      latestUserMessage: "I would like to practice a Backend Developer interview. My experience level is Senior (5+ years).",
+    });
+
+    expect(senior.reply).toMatch(/scale|10x|microservices|load|replica|traffic/i);
+  });
+
+  it("rejects casual or very short answers and suggests a professional English rewrite", async () => {
+    const provider = new DemoLocalProvider();
+
+    const shortRes = await provider.generateTutorReply({
+      learnerName: "Betelhem",
+      targetLanguageCode: "en",
+      explanationLanguageCode: "en",
+      proficiencyLevel: "intermediate",
+      learningGoals: ["job_interviews"],
+      learningStyle: "goal_focused",
+      scenarioSlug: INTERVIEW_SCENARIO_SLUG,
+      scenarioTitle: "Job Interview Practice",
+      scenarioInstructions: "Coach adaptively.",
+      personaName: "Daniel",
+      personaTone: "Supportive",
+      history: [
+        { role: "assistant", content: "What role would you like to practice?" },
+        { role: "user", content: "I would like to practice a Backend Developer interview. Mid-level." },
+        { role: "assistant", content: "An API endpoint querying orders and their customer records has become slow as the table grew to millions of rows. How would you diagnose the bottleneck?" },
+      ],
+      latestUserMessage: "add index",
+    });
+
+    expect(shortRes.interviewCoaching?.englishScore).toBeLessThanOrEqual(2);
+    expect(shortRes.interviewCoaching?.betterExpression).toBeTruthy();
+    expect(shortRes.interviewCoaching?.whyItHelps).toMatch(/short/i);
+    expect(shortRes.gentleCorrection).toContain("Professional version:");
+
+    const casualRes = await provider.generateTutorReply({
+      learnerName: "Betelhem",
+      targetLanguageCode: "en",
+      explanationLanguageCode: "en",
+      proficiencyLevel: "intermediate",
+      learningGoals: ["job_interviews"],
+      learningStyle: "goal_focused",
+      scenarioSlug: INTERVIEW_SCENARIO_SLUG,
+      scenarioTitle: "Job Interview Practice",
+      scenarioInstructions: "Coach adaptively.",
+      personaName: "Daniel",
+      personaTone: "Supportive",
+      history: [
+        { role: "assistant", content: "What role would you like to practice?" },
+        { role: "user", content: "I would like to practice a Full-Stack Developer interview. Mid-level." },
+      ],
+      latestUserMessage: "I just use MongoDB in my project because it is easy to store data.",
+    });
+
+    expect(casualRes.interviewCoaching?.betterExpression).toBeTruthy();
+    expect(casualRes.interviewCoaching?.whyItHelps).toMatch(/easy/i);
+    // Triggers MongoDB-specific technical follow-up
+    expect(casualRes.reply).toMatch(/MongoDB/i);
+    expect(casualRes.reply).toMatch(/embedding|referencing|index|scan/i);
+  });
+
+  it("populates full interviewAssessment with weakAnswerRewrites on session end", async () => {
+    const provider = new DemoLocalProvider();
+    const feedback = await provider.generateSessionFeedback({
+      learnerName: "Betelhem",
+      targetLanguageCode: "en",
+      explanationLanguageCode: "en",
+      proficiencyLevel: "intermediate",
+      scenarioSlug: INTERVIEW_SCENARIO_SLUG,
+      scenarioTitle: "Job Interview Practice",
+      history: [
+        { role: "user", content: "Backend Developer, junior." },
+        { role: "assistant", content: "How do you choose HTTP status codes?" },
+        { role: "user", content: "i just use 200 for everything because it is easy" },
+      ],
+    });
+
+    expect(feedback.interviewAssessment?.fieldDetected).toBe("Backend Developer");
+    expect(feedback.interviewAssessment?.experienceDetected).toBe("Junior");
+    expect(feedback.interviewAssessment?.topicsToStudy.length).toBeGreaterThan(0);
+    expect(feedback.interviewAssessment?.weakAnswerRewrites.length).toBeGreaterThan(0);
   });
 });
