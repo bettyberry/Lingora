@@ -2,7 +2,7 @@
 
 import { ArrowRight, Clock, MessageSquare, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { formatLevelLabel } from "@/lib/constants/catalog";
 import type { Conversation } from "@/types/domain";
@@ -20,6 +20,10 @@ export function HistoryList({
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
   const [clearingAll, setClearingAll] = useState(false);
+
+  useEffect(() => {
+    setConversations(initialConversations);
+  }, [initialConversations]);
 
   async function handleDelete(id: string) {
     if (previewMode) {
@@ -95,7 +99,7 @@ export function HistoryList({
             Clear all history
           </button>
         ) : (
-          <div className="flex items-center gap-2 rounded-full border border-[#D94A4A]/30 bg-white px-3 py-1 text-xs">
+          <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#D94A4A]/30 bg-white px-3 py-1.5 text-xs sm:rounded-full sm:py-1">
             <span className="font-semibold text-[#9B2C2C]">
               Delete all {conversations.length} conversations?
             </span>
@@ -120,7 +124,7 @@ export function HistoryList({
 
       {conversations.map((conv) => {
         const minutes = Math.max(1, Math.round(conv.durationSeconds / 60));
-        const dateText = new Date(conv.createdAt).toLocaleDateString("en-US", {
+        const dateText = new Date(conv.updatedAt || conv.createdAt).toLocaleDateString("en-US", {
           month: "short",
           day: "numeric",
           year: "numeric",

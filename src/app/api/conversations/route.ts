@@ -55,9 +55,23 @@ export async function POST(request: Request) {
     );
 
     if (!profile) {
-      await auth.supabase
+      const metadataName =
+        typeof auth.user.user_metadata?.preferred_name === "string"
+          ? auth.user.user_metadata.preferred_name.trim() || null
+          : null;
+      const { error: profileErr } = await auth.supabase
         .from("profiles")
-        .upsert({ id: auth.user.id }, { onConflict: "id" });
+        .upsert(
+          { id: auth.user.id, preferred_name: metadataName },
+          { onConflict: "id" }
+        );
+      if (profileErr) {
+        console.error("[POST /api/conversations] profile upsert failed:", {
+          code: profileErr.code,
+          message: profileErr.message,
+          details: profileErr.details,
+        });
+      }
     }
 
     const difficultyLevel =
@@ -115,10 +129,31 @@ export async function POST(request: Request) {
       .single();
 
     if (convErr || !conversation) {
-      return NextResponse.json(
-        { error: "Unable to start a new conversation right now." },
-        { status: 500 }
-      );
+      console.error("[POST /api/conversations] conversation insert failed:", {
+        code: convErr?.code,
+        message: convErr?.message,
+        details: convErr?.details,
+        hint: convErr?.hint,
+      });
+
+      let friendlyMessage = "Unable to start a new conversation right now.";
+      if (convErr?.code === "42P01") {
+        friendlyMessage =
+          "Database tables are missing. Run supabase/migrations/0001_lingora_schema.sql in Supabase.";
+      } else if (convErr?.code === "23503") {
+        friendlyMessage =
+          "Required database data is missing (profile or languages catalog). Run supabase/migrations/0002_seed_catalog.sql in Supabase.";
+      } else if (convErr?.code === "42501") {
+        friendlyMessage =
+          "Permission denied starting conversation. Please sign in again or check Supabase RLS policies.";
+      } else if (convErr?.code === "42703") {
+        friendlyMessage =
+          "Database schema is out of date. Re-run supabase/migrations/0001_lingora_schema.sql.";
+      } else if (convErr?.message) {
+        friendlyMessage = `Unable to start a new conversation right now (${convErr.message}).`;
+      }
+
+      return NextResponse.json({ error: friendlyMessage }, { status: 500 });
     }
 
     const learnerGreeting = profile?.preferredName

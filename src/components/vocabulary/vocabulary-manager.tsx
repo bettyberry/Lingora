@@ -31,11 +31,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { UserAvatarBadge } from "@/components/providers/user-avatar-provider";
 import {
   VOCABULARY_CATEGORY_LESSONS,
   type LessonWordItem,
   type VocabularyCategoryLesson,
 } from "@/lib/constants/vocabulary-lessons";
+import { saveVocabularySchema } from "@/lib/validation/schemas";
 import type { UserVocabularyEntry, VocabularyStatus } from "@/types/domain";
 
 interface VocabularyManagerProps {
@@ -300,18 +302,31 @@ export function VocabularyManager({
   async function handleAddWord(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!term.trim() || !definition.trim() || !exampleSentence.trim()) {
-      setError("Please fill in the word, meaning, and an example sentence.");
+
+    const parsed = saveVocabularySchema.safeParse({
+      term,
+      definition,
+      exampleSentence,
+      explanationLanguageCode,
+      explanationTranslation: note.trim() || null,
+      languageCode: "en",
+    });
+
+    if (!parsed.success) {
+      setError(
+        parsed.error.issues[0]?.message ??
+          "Please fill in the word, meaning, and an example sentence."
+      );
       return;
     }
 
     setSubmitting(true);
     try {
       const ok = await saveWordEntry({
-        term,
-        definition,
-        exampleSentence,
-        amharicNote: note.trim() || null,
+        term: parsed.data.term,
+        definition: parsed.data.definition,
+        exampleSentence: parsed.data.exampleSentence,
+        amharicNote: parsed.data.explanationTranslation ?? null,
       });
       if (ok) {
         setTerm("");
@@ -408,7 +423,7 @@ export function VocabularyManager({
     <div className="space-y-6">
       {/* Top Search & Gamified Stats Header Bar */}
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1 max-w-sm">
+        <div className="relative w-full flex-1 sm:max-w-sm">
           <Search
             className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#653AE4]"
             aria-hidden="true"
@@ -448,12 +463,14 @@ export function VocabularyManager({
           <Link
             href="/settings"
             aria-label="Open profile and settings"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#653AE4] to-[#8C6FF7] text-sm font-bold text-white shadow-xs"
+            className="rounded-full"
           >
-            {initials}
-            <span
-              className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500"
-              aria-hidden="true"
+            <UserAvatarBadge
+              sizeClass="h-10 w-10"
+              textClass="text-sm"
+              pxSize={40}
+              fallbackText={initials}
+              showStatusDot
             />
           </Link>
         </div>
@@ -631,7 +648,7 @@ export function VocabularyManager({
           variant="outline"
           size="sm"
           onClick={() => setShowAddForm((prev) => !prev)}
-          className="ml-auto"
+          className="sm:ml-auto"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           Add word
@@ -709,7 +726,7 @@ export function VocabularyManager({
             </button>
           </div>
 
-          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             {VOCABULARY_CATEGORY_LESSONS.map((cat) => {
               const isSelected = selectedCategoryId === cat.id;
               return (
@@ -846,7 +863,7 @@ export function VocabularyManager({
             </button>
           </div>
 
-          <div className="relative mt-4 h-36 w-36 shrink-0 self-end sm:mt-0 sm:h-40 sm:w-40">
+          <div className="relative mt-4 h-28 w-28 shrink-0 self-center sm:mt-0 sm:h-40 sm:w-40 sm:self-end">
             <Image
               src="/images/lingora-owl-hero.png"
               alt=""
@@ -1323,7 +1340,7 @@ export function VocabularyManager({
           <div className="space-y-4">
             {featuredEntry ? (
               <Card className="rounded-[26px] p-6 sm:p-7">
-                <div className="flex items-start justify-between gap-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex items-start gap-4">
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#EFEBF9] text-[#6B4CE6]">
                       <BookOpen className="h-6 w-6" aria-hidden="true" />

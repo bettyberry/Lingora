@@ -17,6 +17,7 @@ import {
 } from "@/components/dashboard/progress-overview-card";
 import { StartScenarioButton } from "@/components/dashboard/start-scenario-button";
 import { SampleConversationPreview } from "@/components/landing/sample-conversation-preview";
+import { UserAvatarBadge } from "@/components/providers/user-avatar-provider";
 import { DEFAULT_SCENARIOS, formatLevelLabel, getLanguageName } from "@/lib/constants/catalog";
 import {
   getPreviewConversations,
@@ -28,6 +29,7 @@ import {
   getProgressSummary,
   getRecentConversations,
   getScenariosCatalog,
+  resolveUserDisplayName,
 } from "@/lib/data/queries";
 import { isSupabaseConfigured } from "@/lib/env";
 import { getAuthenticatedContext } from "@/lib/supabase/server";
@@ -111,16 +113,22 @@ export default async function DashboardPage() {
         getProgressSummary(auth.supabase, auth.user.id),
       ]);
 
+    const resolvedName = resolveUserDisplayName({
+      profileName: profile?.preferredName,
+      metadataName: auth.user.user_metadata?.preferred_name,
+      email: auth.user.email,
+    });
+
     if (profile) {
-      profileData = profile;
+      profileData = {
+        ...profile,
+        preferredName: resolvedName,
+      };
     } else {
       profileData = {
         ...preview.profile,
         id: auth.user.id,
-        preferredName:
-          typeof auth.user.user_metadata?.preferred_name === "string"
-            ? auth.user.user_metadata.preferred_name
-            : "friend",
+        preferredName: resolvedName,
       };
     }
 
@@ -133,7 +141,9 @@ export default async function DashboardPage() {
     progress = dbProgress;
   }
 
-  const displayName = profileData.preferredName || "friend";
+  const displayName = resolveUserDisplayName({
+    profileName: profileData.preferredName,
+  });
   const targetLanguage = getLanguageName(preferencesData.targetLanguageCode);
   const explanationLanguage = getLanguageName(preferencesData.explanationLanguageCode);
   const currentLevel = formatLevelLabel(preferencesData.estimatedLevel);
@@ -214,12 +224,14 @@ export default async function DashboardPage() {
           <Link
             href="/settings"
             aria-label="Open profile and settings"
-            className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#653AE4] to-[#8C6FF7] text-sm font-bold text-white shadow-xs"
+            className="rounded-full"
           >
-            {initials}
-            <span
-              className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500"
-              aria-hidden="true"
+            <UserAvatarBadge
+              sizeClass="h-10 w-10"
+              textClass="text-sm"
+              pxSize={40}
+              fallbackText={initials}
+              showStatusDot
             />
           </Link>
         </div>
@@ -229,22 +241,24 @@ export default async function DashboardPage() {
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Left Column: Continue Learning + Daily Goal + 4 Action Tiles */}
         <div className="space-y-5 lg:col-span-8">
-          {/* Continue Learning Card with Scenic Right Fade */}
-          <div className="relative overflow-hidden rounded-[26px] border border-[#E8E2FA] bg-white p-6 shadow-[0_10px_30px_rgba(107,76,230,0.08)] sm:p-7">
+          {/* Continue Learning Card with Visible Scenic Landmarks */}
+          <div className="relative overflow-hidden rounded-[26px] border border-[#E8E2FA] bg-white shadow-[0_10px_30px_rgba(107,76,230,0.08)] sm:min-h-[196px]">
             <div
-              className="pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] sm:block"
+              className="pointer-events-none absolute inset-y-0 right-0 hidden w-[68%] sm:block"
               aria-hidden="true"
             >
               <Image
                 src="/images/lingora-landmarks.jpg"
-                alt=""
+                alt="Pastel landmarks illustration showing the Eiffel Tower, Big Ben, river, and bridge"
                 fill
-                className="object-cover object-center"
+                priority
+                sizes="(max-width: 1024px) 68vw, 520px"
+                className="object-cover object-[42%_60%]"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-white via-white/85 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-white from-0% via-white/30 via-26% to-transparent to-52%" />
             </div>
 
-            <div className="relative z-10 max-w-md">
+            <div className="relative z-10 p-6 sm:max-w-[48%] sm:p-7">
               <h2 className="text-xl font-extrabold text-[#1E1740]">
                 Continue Learning
               </h2>
@@ -263,6 +277,18 @@ export default async function DashboardPage() {
                   previewMode={!isSupabaseConfigured()}
                 />
               </div>
+            </div>
+
+            <div className="relative h-36 w-full sm:hidden" aria-hidden="true">
+              <Image
+                src="/images/lingora-landmarks.jpg"
+                alt=""
+                fill
+                priority
+                sizes="100vw"
+                className="object-cover object-[42%_62%]"
+              />
+              <div className="absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-white to-transparent" />
             </div>
           </div>
 
@@ -374,25 +400,14 @@ export default async function DashboardPage() {
       </div>
 
       {/* Interactive Chat Practice Preview Card with Peeking Owl */}
-      <section className="space-y-2 pt-2">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-extrabold text-[#1E1740]">
-              See how a Lingora chat feels
-            </h2>
-            <p className="text-xs text-[#5C567A]">
-              Toggle between Amharic and English gentle explanation notes.
-            </p>
-          </div>
-          <Link
-            href="/practice"
-            className="text-xs font-semibold text-[#653AE4] hover:underline"
-          >
-            Open practice →
-          </Link>
-        </div>
-
-        <SampleConversationPreview showMascot ctaHref="/practice" />
+      <section className="pt-1">
+        <SampleConversationPreview
+          showMascot
+          ctaHref="/practice"
+          heading="See how a Lingora chat feels"
+          subheading="Toggle between Amharic and English gentle explanation notes."
+          userInitials={initials}
+        />
       </section>
 
       {/* Full Scenario Path */}

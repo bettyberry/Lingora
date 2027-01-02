@@ -57,6 +57,7 @@ export async function POST(
       targetLanguageCode: detail.conversation.targetLanguageCode,
       explanationLanguageCode: detail.conversation.explanationLanguageCode,
       proficiencyLevel: detail.conversation.difficultyLevel,
+      scenarioSlug: detail.conversation.scenario?.slug,
       scenarioTitle: detail.conversation.title,
       history: detail.messages
         .filter((m) => m.role === "user" || m.role === "assistant")
@@ -144,6 +145,7 @@ export async function POST(
         estimatedLevelSnapshot: savedAssessment.estimated_level_snapshot,
         createdAt: savedAssessment.created_at,
       },
+      interviewAssessment: feedback.interviewAssessment ?? null,
     });
   } catch {
     return NextResponse.json(

@@ -94,6 +94,7 @@ export async function POST(
       proficiencyLevel: detail.conversation.difficultyLevel,
       learningGoals: preferences?.learningGoals ?? ["everyday_communication"],
       learningStyle: preferences?.learningStyle ?? "gentle_conversation",
+      scenarioSlug: matchedScenario.slug,
       scenarioTitle: detail.conversation.title,
       scenarioInstructions: matchedScenario.contextInstructions,
       personaName: persona.name,
@@ -136,23 +137,24 @@ export async function POST(
       )
     );
 
-    await auth.supabase
-      .from("conversations")
-      .update({
-        message_count: detail.messages.length + 2,
-        duration_seconds: Math.min(elapsedSeconds, 14400),
-        ai_provider_used: aiReply.providerId,
-      })
-      .eq("id", conversationId)
-      .eq("user_id", auth.user.id);
-
     const today = new Date().toISOString().slice(0, 10);
-    const { data: existingDaily } = await auth.supabase
-      .from("daily_progress")
-      .select("id, messages_sent")
-      .eq("user_id", auth.user.id)
-      .eq("practice_date", today)
-      .maybeSingle();
+    const [, { data: existingDaily }] = await Promise.all([
+      auth.supabase
+        .from("conversations")
+        .update({
+          message_count: detail.messages.length + 2,
+          duration_seconds: Math.min(elapsedSeconds, 14400),
+          ai_provider_used: aiReply.providerId,
+        })
+        .eq("id", conversationId)
+        .eq("user_id", auth.user.id),
+      auth.supabase
+        .from("daily_progress")
+        .select("id, messages_sent")
+        .eq("user_id", auth.user.id)
+        .eq("practice_date", today)
+        .maybeSingle(),
+    ]);
 
     if (existingDaily) {
       await auth.supabase
@@ -187,6 +189,7 @@ export async function POST(
         createdAt: assistantRow.created_at,
       },
       suggestedVocab: aiReply.suggestedFollowUpVocab,
+      interviewCoaching: aiReply.interviewCoaching ?? null,
       providerMeta: {
         providerId: aiReply.providerId,
         modelName: aiReply.modelName,

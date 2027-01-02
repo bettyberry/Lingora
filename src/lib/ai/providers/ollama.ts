@@ -1,8 +1,8 @@
-import { z } from "zod";
 import {
   buildFeedbackSystemPrompt,
   buildTutorSystemPrompt,
 } from "@/lib/ai/prompts";
+import { feedbackJsonSchema, tutorJsonSchema } from "@/lib/ai/schemas";
 import type {
   AiConversationProvider,
   SessionFeedbackInput,
@@ -10,60 +10,6 @@ import type {
   TutorReplyInput,
   TutorReplyOutput,
 } from "@/lib/ai/types";
-import { proficiencyLevelSchema } from "@/lib/validation/schemas";
-
-const tutorJsonSchema = z.object({
-  reply: z.string().min(1),
-  gentleCorrection: z.string().nullable().optional(),
-  explanationNote: z.string().nullable().optional(),
-  suggestedFollowUpVocab: z
-    .array(
-      z.object({
-        term: z.string(),
-        definition: z.string(),
-        exampleSentence: z.string(),
-        explanationNote: z.string().default(""),
-      })
-    )
-    .optional()
-    .default([]),
-});
-
-const feedbackJsonSchema = z.object({
-  whatWentWell: z.array(z.string()).default([]),
-  importantMistakes: z
-    .array(
-      z.object({
-        original: z.string(),
-        gentleNote: z.string(),
-        explanation: z.string(),
-      })
-    )
-    .default([]),
-  betterExpressions: z
-    .array(
-      z.object({
-        context: z.string(),
-        naturalPhrase: z.string(),
-        whyItHelps: z.string(),
-      })
-    )
-    .default([]),
-  newVocabulary: z
-    .array(
-      z.object({
-        term: z.string(),
-        definition: z.string(),
-        exampleSentence: z.string(),
-        explanationNote: z.string().default(""),
-      })
-    )
-    .default([]),
-  grammarSuggestions: z.array(z.string()).default([]),
-  recommendedNextActivity: z.string().default("Try a follow-up scenario for 5 minutes."),
-  encouragementSummary: z.string().default("Every conversation helps build your voice."),
-  estimatedLevelSnapshot: proficiencyLevelSchema.optional(),
-});
 
 export function extractJsonObject(raw: string): unknown {
   const trimmed = raw.trim();
@@ -136,6 +82,7 @@ export class OllamaProvider implements AiConversationProvider {
         gentleCorrection: parsed.gentleCorrection ?? null,
         explanationNote: parsed.explanationNote ?? null,
         suggestedFollowUpVocab: parsed.suggestedFollowUpVocab.slice(0, 2),
+        interviewCoaching: parsed.interviewCoaching ?? null,
         providerId: this.id,
         modelName: this.modelName,
       };
@@ -145,6 +92,7 @@ export class OllamaProvider implements AiConversationProvider {
         gentleCorrection: null,
         explanationNote: null,
         suggestedFollowUpVocab: [],
+        interviewCoaching: null,
         providerId: this.id,
         modelName: this.modelName,
       };
@@ -167,6 +115,7 @@ export class OllamaProvider implements AiConversationProvider {
     return {
       ...parsed,
       estimatedLevelSnapshot: parsed.estimatedLevelSnapshot ?? input.proficiencyLevel,
+      interviewAssessment: parsed.interviewAssessment ?? null,
       providerId: this.id,
     };
   }

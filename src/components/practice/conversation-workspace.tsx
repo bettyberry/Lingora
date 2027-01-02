@@ -25,14 +25,23 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AvatarStage } from "@/components/practice/avatar-stage";
+import { UserAvatarBadge } from "@/components/providers/user-avatar-provider";
 import { Button, LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  INTERVIEW_EXPERIENCE_LEVELS,
+  INTERVIEW_FIELDS,
+  isInterviewScenario,
+  type InterviewAssessment,
+  type InterviewCoaching,
+} from "@/lib/ai/interview";
 import {
   DEFAULT_PERSONAS,
   formatLevelLabel,
   getLanguageName,
   PROFICIENCY_LEVELS,
 } from "@/lib/constants/catalog";
+import { sendMessageSchema } from "@/lib/validation/schemas";
 import type {
   Assessment,
   Conversation,
@@ -130,6 +139,43 @@ export function ConversationWorkspace({
   const [error, setError] = useState<string | null>(null);
   const [suggestedVocab, setSuggestedVocab] = useState<SuggestedVocabularyItem[]>([]);
   const [savedTerms, setSavedTerms] = useState<Record<string, boolean>>({});
+  const [interviewCoachingByMsg, setInterviewCoachingByMsg] = useState<
+    Record<string, InterviewCoaching>
+  >({});
+  const [interviewAssessment, setInterviewAssessment] =
+    useState<InterviewAssessment | null>(null);
+  const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+  const [selectedExperienceId, setSelectedExperienceId] = useState<string | null>(
+    null
+  );
+
+  const isInterview = isInterviewScenario(scenarioSlug, conversation.title);
+
+  // Sync saved state whenever switching between previous chats
+  useEffect(() => {
+    setConversation(initialConversation);
+    setMessages(initialMessages);
+    setAssessment(initialAssessment);
+    setActivePartnerSlug(partnerSlug);
+    setActivePartnerName(partnerName);
+    setActivePartnerRole(partnerRole);
+    setActivePartnerGender(partnerGender);
+    setActiveAvatarUrl(partnerAvatarUrl);
+    setDraft("");
+    setSuggestedVocab([]);
+    setInterviewCoachingByMsg({});
+    setInterviewAssessment(null);
+    setError(null);
+  }, [
+    initialConversation,
+    initialMessages,
+    initialAssessment,
+    partnerSlug,
+    partnerName,
+    partnerRole,
+    partnerGender,
+    partnerAvatarUrl,
+  ]);
 
   // Voice capabilities & state (never prompts mic permission until user clicks Start speaking)
   const [sttSupported, setSttSupported] = useState(false);
@@ -140,6 +186,7 @@ export function ConversationWorkspace({
   const [isListening, setIsListening] = useState(false);
   const [interimTranscript, setInterimTranscript] = useState("");
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [speechBoundaryTick, setSpeechBoundaryTick] = useState(0);
   const [autoSpeak, setAutoSpeak] = useState(initialMode !== "text");
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
 
@@ -149,6 +196,13 @@ export function ConversationWorkspace({
   const [savingConfidence, setSavingConfidence] = useState(false);
 
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+  const voiceTranscriptRef = useRef("");
+  const voiceInterimRef = useRef("");
+  const shouldKeepListeningRef = useRef(false);
+  const sendOnStopRef = useRef(true);
+  const handleSendRef = useRef<
+    ((textOverride?: string, modalityOverride?: "text" | "voice") => Promise<void>) | null
+  >(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -202,6 +256,8 @@ export function ConversationWorkspace({
     }
 
     return () => {
+      shouldKeepListeningRef.current = false;
+      sendOnStopRef.current = false;
       recognitionRef.current?.stop();
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -237,6 +293,9 @@ export function ConversationWorkspace({
     }
 
     window.speechSynthesis.cancel();
+    if (typeof window.speechSynthesis.resume === "function") {
+      window.speechSynthesis.resume();
+    }
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "en-US";
     utterance.rate = conversation.difficultyLevel === "beginner" ? 0.88 : 0.96;
@@ -258,6 +317,7 @@ export function ConversationWorkspace({
     }
 
     utterance.onstart = () => setIsSpeaking(true);
+    utterance.onboundary = () => setSpeechBoundaryTick((t) => t + 1);
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = () => setIsSpeaking(false);
     window.speechSynthesis.speak(utterance);
@@ -268,7 +328,7 @@ export function ConversationWorkspace({
     if (nextMode === "voice" || nextMode === "video") {
       setAutoSpeak(true);
     } else {
-      stopListening();
+      stopListening({ sendOnStop: false });
       stopSpeakingAudio();
     }
   }
@@ -294,17 +354,25 @@ export function ConversationWorkspace({
     }
 
     stopSpeakingAudio();
+    voiceTranscriptRef.current = "";
+    voiceInterimRef.current = "";
+    shouldKeepListeningRef.current = true;
+    sendOnStopRef.current = true;
 
     try {
       const recognition = new RecognitionCtor();
       recognition.lang = "en-US";
       recognition.interimResults = true;
-      recognition.continuous = false;
+      recognition.continuous = true;
 
       recognition.onstart = () => {
         setIsListening(true);
         setMicPermission("granted");
-        setInterimTranscript("");
+        const combined = [voiceTranscriptRef.current, voiceInterimRef.current]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+        setInterimTranscript(combined);
       };
 
       recognition.onresult = (event) => {
@@ -321,25 +389,47 @@ export function ConversationWorkspace({
           }
         }
         if (finalChunk.trim()) {
-          setDraft((prev) =>
-            prev.trim() ? `${prev.trim()} ${finalChunk.trim()}` : finalChunk.trim()
-          );
+          voiceTranscriptRef.current = voiceTranscriptRef.current
+            ? `${voiceTranscriptRef.current} ${finalChunk.trim()}`
+            : finalChunk.trim();
+          if (conversationMode === "text") {
+            setDraft((prev) =>
+              prev.trim() ? `${prev.trim()} ${finalChunk.trim()}` : finalChunk.trim()
+            );
+          }
           setLastInputModality("voice");
         }
-        setInterimTranscript(interimChunk.trim());
+        voiceInterimRef.current = interimChunk.trim();
+        const combined = [voiceTranscriptRef.current, voiceInterimRef.current]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+        setInterimTranscript(combined);
       };
 
       recognition.onerror = (event) => {
-        setIsListening(false);
-        setInterimTranscript("");
+        if (event.error === "no-speech" && shouldKeepListeningRef.current) {
+          // Learner paused to think or breathe — keep listening seamlessly.
+          return;
+        }
+        if (event.error === "aborted") {
+          return;
+        }
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          shouldKeepListeningRef.current = false;
+          sendOnStopRef.current = false;
+          setIsListening(false);
+          setInterimTranscript("");
+          voiceTranscriptRef.current = "";
+          voiceInterimRef.current = "";
           setMicPermission("denied");
           setVoiceNotice(
             "Microphone access was denied. Enable microphone permission in your browser settings or type below."
           );
-        } else if (event.error === "no-speech") {
-          setVoiceNotice("No speech detected. Tap the microphone to try again or type below.");
         } else {
+          shouldKeepListeningRef.current = false;
+          setIsListening(false);
+          setInterimTranscript("");
           setVoiceNotice(
             "Voice recognition could not complete. You can retry or continue typing."
           );
@@ -347,19 +437,48 @@ export function ConversationWorkspace({
       };
 
       recognition.onend = () => {
+        if (shouldKeepListeningRef.current) {
+          // Browser auto-stopped after a pause; seamlessly resume and keep transcript.
+          try {
+            recognition.start();
+            return;
+          } catch {
+            shouldKeepListeningRef.current = false;
+          }
+        }
+
         setIsListening(false);
         setInterimTranscript("");
+        const shouldSend = sendOnStopRef.current;
+        sendOnStopRef.current = true;
+        const spoken = [voiceTranscriptRef.current, voiceInterimRef.current]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+        voiceTranscriptRef.current = "";
+        voiceInterimRef.current = "";
+        if (
+          shouldSend &&
+          spoken &&
+          conversationMode !== "text" &&
+          handleSendRef.current
+        ) {
+          void handleSendRef.current(spoken, "voice");
+        }
       };
 
       recognitionRef.current = recognition;
       recognition.start();
     } catch {
+      shouldKeepListeningRef.current = false;
       setIsListening(false);
       setVoiceNotice("Unable to start voice recognition. Continuing in text mode.");
     }
   }
 
-  function stopListening() {
+  function stopListening(options?: { sendOnStop?: boolean }) {
+    shouldKeepListeningRef.current = false;
+    sendOnStopRef.current = options?.sendOnStop ?? true;
     recognitionRef.current?.stop();
     setIsListening(false);
     setInterimTranscript("");
@@ -409,17 +528,32 @@ export function ConversationWorkspace({
     }
   }
 
-  async function handleSend(textOverride?: string) {
-    const content = (textOverride ?? draft).trim();
-    if (!content || sending || isCompleted) return;
+  async function handleSend(
+    textOverride?: string,
+    modalityOverride?: "text" | "voice"
+  ) {
+    if (sending || isCompleted) return;
+    const modality = modalityOverride ?? lastInputModality;
+    const parsed = sendMessageSchema.safeParse({
+      content: textOverride ?? draft,
+      requestExplanation,
+      modality,
+    });
+    if (!parsed.success) {
+      if ((textOverride ?? draft).trim()) {
+        setError(parsed.error.issues[0]?.message ?? "Please review your message.");
+      }
+      return;
+    }
+
+    const content = parsed.data.content;
 
     if (isListening) {
-      stopListening();
+      stopListening({ sendOnStop: false });
     }
 
     setError(null);
     setSending(true);
-    const modality = lastInputModality;
 
     try {
       if (previewMode) {
@@ -448,6 +582,7 @@ export function ConversationWorkspace({
           userMessage?: Message;
           assistantMessage?: Message;
           suggestedVocab?: SuggestedVocabularyItem[];
+          interviewCoaching?: InterviewCoaching | null;
           error?: string;
         };
 
@@ -459,6 +594,12 @@ export function ConversationWorkspace({
         const userMsg: Message = { ...data.userMessage, modality };
         const aiMsg: Message = data.assistantMessage;
         setMessages((prev) => [...prev, userMsg, aiMsg]);
+        if (data.interviewCoaching) {
+          setInterviewCoachingByMsg((prev) => ({
+            ...prev,
+            [aiMsg.id]: data.interviewCoaching!,
+          }));
+        }
         if (data.suggestedVocab?.length) {
           setSuggestedVocab(data.suggestedVocab);
         }
@@ -488,6 +629,7 @@ export function ConversationWorkspace({
         userMessage?: Message;
         assistantMessage?: Message;
         suggestedVocab?: SuggestedVocabularyItem[];
+        interviewCoaching?: InterviewCoaching | null;
         error?: string;
       };
 
@@ -501,6 +643,12 @@ export function ConversationWorkspace({
         data.userMessage!,
         data.assistantMessage!,
       ]);
+      if (data.interviewCoaching) {
+        setInterviewCoachingByMsg((prev) => ({
+          ...prev,
+          [data.assistantMessage!.id]: data.interviewCoaching!,
+        }));
+      }
       if (data.suggestedVocab?.length) {
         setSuggestedVocab(data.suggestedVocab);
       }
@@ -519,11 +667,13 @@ export function ConversationWorkspace({
     }
   }
 
+  handleSendRef.current = handleSend;
+
   async function handleEndConversation() {
     if (ending || isCompleted) return;
     setError(null);
     setEnding(true);
-    stopListening();
+    stopListening({ sendOnStop: false });
     stopSpeakingAudio();
 
     try {
@@ -547,6 +697,7 @@ export function ConversationWorkspace({
         });
         const data = (await response.json()) as {
           assessment?: Assessment;
+          interviewAssessment?: InterviewAssessment | null;
           error?: string;
         };
         if (!response.ok || !data.assessment) {
@@ -555,6 +706,9 @@ export function ConversationWorkspace({
         }
         setConversation((prev) => ({ ...prev, status: "completed" }));
         setAssessment(data.assessment);
+        if (data.interviewAssessment) {
+          setInterviewAssessment(data.interviewAssessment);
+        }
         return;
       }
 
@@ -576,6 +730,7 @@ export function ConversationWorkspace({
 
       const data = (await response.json()) as {
         assessment?: Assessment;
+        interviewAssessment?: InterviewAssessment | null;
         error?: string;
       };
 
@@ -589,6 +744,9 @@ export function ConversationWorkspace({
         status: "completed",
       }));
       setAssessment(data.assessment);
+      if (data.interviewAssessment) {
+        setInterviewAssessment(data.interviewAssessment);
+      }
     } catch {
       setError("Network error ending conversation.");
     } finally {
@@ -598,7 +756,7 @@ export function ConversationWorkspace({
 
   async function handleRestartScenario() {
     setError(null);
-    stopListening();
+    stopListening({ sendOnStop: false });
     stopSpeakingAudio();
 
     if (previewMode) {
@@ -699,14 +857,14 @@ export function ConversationWorkspace({
 
   const recommendedExercises = assessment
     ? [
-        assessment.recommendedNextActivity,
-        assessment.betterExpressions[0]
-          ? `Say aloud twice: "${assessment.betterExpressions[0].naturalPhrase}"`
-          : null,
-        assessment.newVocabulary[0]
-          ? `Use "${assessment.newVocabulary[0].term}" in a sentence about your own week.`
-          : null,
-      ].filter((item): item is string => Boolean(item))
+      assessment.recommendedNextActivity,
+      assessment.betterExpressions[0]
+        ? `Say aloud twice: "${assessment.betterExpressions[0].naturalPhrase}"`
+        : null,
+      assessment.newVocabulary[0]
+        ? `Use "${assessment.newVocabulary[0].term}" in a sentence about your own week.`
+        : null,
+    ].filter((item): item is string => Boolean(item))
     : [];
 
   return (
@@ -721,10 +879,10 @@ export function ConversationWorkspace({
       {/* Header with Live Session Controls */}
       <Card className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Link
               href="/practice"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E6E0F8] bg-[#FAF9FF] text-[#432C9E] hover:bg-[#EFEBF9]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E6E0F8] bg-[#FAF9FF] text-[#432C9E] hover:bg-[#EFEBF9]"
               aria-label="Back to scenarios"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -735,15 +893,14 @@ export function ConversationWorkspace({
                 src={activeAvatarUrl}
                 alt={`${activePartnerName} avatar`}
                 fill
-                unoptimized
                 sizes="40px"
                 className="object-cover"
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-base font-bold text-[#1E1740]">
+                <h1 className="truncate text-base font-bold text-[#1E1740]">
                   {conversation.title}
                 </h1>
                 <span className="rounded-full bg-[#EFEBF9] px-2.5 py-0.5 text-[11px] font-semibold text-[#432C9E]">
@@ -751,7 +908,7 @@ export function ConversationWorkspace({
                 </span>
               </div>
               <p className="text-xs text-[#5C567A]">
-                {activePartnerName} ({activePartnerGender === "girl" ? "Girl" : "Boy"} avatar · {activePartnerRole})
+                {activePartnerName} · {activePartnerRole}
               </p>
             </div>
           </div>
@@ -777,11 +934,10 @@ export function ConversationWorkspace({
                     key={item.id}
                     type="button"
                     onClick={() => handleModeChange(item.id)}
-                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 transition-colors ${
-                      active
-                        ? "bg-[#653AE4] text-white"
-                        : "text-[#5C567A] hover:text-[#1E1740]"
-                    }`}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 transition-colors ${active
+                      ? "bg-[#653AE4] text-white"
+                      : "text-[#5C567A] hover:text-[#1E1740]"
+                      }`}
                   >
                     <Icon className="h-3 w-3" aria-hidden="true" />
                     {item.label}
@@ -865,7 +1021,7 @@ export function ConversationWorkspace({
               >
                 {DEFAULT_PERSONAS.map((p) => (
                   <option key={p.slug} value={p.slug}>
-                    {p.name} ({p.gender === "girl" ? "Girl" : "Boy"})
+                    {p.name}
                   </option>
                 ))}
               </select>
@@ -932,10 +1088,11 @@ export function ConversationWorkspace({
         </div>
       </Card>
 
-      {/* Animated Girl/Boy Avatar Stage for Voice & Video Conversation Modes */}
+      {/* Animated Avatar Stage for Voice & Video Conversation Modes */}
       {!isCompleted ? (
         <AvatarStage
           mode={conversationMode}
+          partnerSlug={activePartnerSlug}
           partnerName={activePartnerName}
           partnerGender={activePartnerGender}
           partnerRole={activePartnerRole}
@@ -947,6 +1104,7 @@ export function ConversationWorkspace({
           isListening={isListening}
           isSpeaking={isSpeaking}
           isThinking={sending}
+          speechBoundaryTick={speechBoundaryTick}
           interimTranscript={interimTranscript}
           sttSupported={sttSupported}
           ttsSupported={ttsSupported}
@@ -978,17 +1136,17 @@ export function ConversationWorkspace({
                 className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
               >
                 <div
-                  className={`flex max-w-[90%] items-end gap-2 sm:max-w-[80%] ${
-                    isUser ? "flex-row-reverse" : "flex-row"
-                  }`}
+                  className={`flex max-w-[90%] items-end gap-2 sm:max-w-[80%] ${isUser ? "flex-row-reverse" : "flex-row"
+                    }`}
                 >
                   {isUser ? (
-                    <span
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#6B4CE6] to-[#8C6FF7] text-xs font-bold text-white"
-                      aria-hidden="true"
-                    >
-                      You
-                    </span>
+                    <UserAvatarBadge
+                      sizeClass="h-8 w-8"
+                      textClass="text-[11px]"
+                      pxSize={32}
+                      fallbackText="You"
+                      alt="Your profile picture"
+                    />
                   ) : (
                     <span
                       className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-[#E6E0F8] bg-[#EFEBF9]"
@@ -998,7 +1156,6 @@ export function ConversationWorkspace({
                         src={activeAvatarUrl}
                         alt=""
                         fill
-                        unoptimized
                         sizes="32px"
                         className="object-cover"
                       />
@@ -1006,11 +1163,10 @@ export function ConversationWorkspace({
                   )}
 
                   <div
-                    className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                      isUser
-                        ? "rounded-br-xs bg-gradient-to-r from-[#6B4CE6] to-[#7D5FF0] text-white shadow-xs"
-                        : "rounded-bl-xs bg-[#EFEBF9] text-[#1E1740]"
-                    }`}
+                    className={`min-w-0 break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed sm:px-4 sm:py-3 ${isUser
+                      ? "rounded-br-xs bg-gradient-to-r from-[#6B4CE6] to-[#7D5FF0] text-white shadow-xs"
+                      : "rounded-bl-xs bg-[#EFEBF9] text-[#1E1740]"
+                      }`}
                   >
                     {msg.content}
                     {isUser && msg.modality === "voice" ? (
@@ -1032,21 +1188,88 @@ export function ConversationWorkspace({
                   ) : null}
                 </div>
 
-                {!isUser && (msg.gentleCorrection || msg.explanationNote) ? (
-                  <div className="ml-10 mt-2 max-w-[85%] rounded-2xl border border-[#DDD4F6] bg-[#FAF9FF] px-3.5 py-2.5 text-xs leading-relaxed text-[#432C9E]">
-                    {msg.gentleCorrection ? (
-                      <p className="font-semibold">{msg.gentleCorrection}</p>
-                    ) : null}
-                    {msg.explanationNote ? (
-                      <p className="mt-1 flex items-start gap-1.5 text-[#5C567A]">
-                        <Sparkles
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6B4CE6]"
-                          aria-hidden="true"
-                        />
-                        <span>{msg.explanationNote}</span>
-                      </p>
-                    ) : null}
-                  </div>
+                {!isUser &&
+                (interviewCoachingByMsg[msg.id] ||
+                  msg.gentleCorrection ||
+                  msg.explanationNote) ? (
+                  (() => {
+                    const coaching = interviewCoachingByMsg[msg.id];
+                    if (
+                      isInterview &&
+                      coaching &&
+                      (coaching.technicalNote ||
+                        coaching.betterExpression ||
+                        coaching.technicalScore ||
+                        coaching.englishScore)
+                    ) {
+                      return (
+                        <div className="ml-0 mt-2.5 grid w-full gap-2 rounded-2xl border border-[#DCD2FA] bg-[#FAF8FF] p-3 text-xs sm:ml-10 sm:w-auto sm:max-w-[88%] sm:grid-cols-2">
+                          {coaching.technicalNote || coaching.technicalScore ? (
+                            <div className="rounded-xl bg-white p-2.5 border border-[#EFEBF9]">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-bold text-[#432C9E]">
+                                  Technical Check
+                                </span>
+                                {coaching.technicalScore ? (
+                                  <span className="rounded-full bg-[#EFEBF9] px-2 py-0.5 text-[10px] font-bold text-[#432C9E]">
+                                    {coaching.technicalScore}/5
+                                  </span>
+                                ) : null}
+                              </div>
+                              {coaching.technicalNote ? (
+                                <p className="mt-1 leading-relaxed text-[#453E63]">
+                                  {coaching.technicalNote}
+                                </p>
+                              ) : null}
+                            </div>
+                          ) : null}
+
+                          {coaching.betterExpression ||
+                          coaching.englishScore ||
+                          msg.gentleCorrection ? (
+                            <div className="rounded-xl bg-white p-2.5 border border-[#EFEBF9]">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-bold text-[#653AE4]">
+                                  Professional English
+                                </span>
+                                {coaching.englishScore ? (
+                                  <span className="rounded-full bg-[#F3EFFF] px-2 py-0.5 text-[10px] font-bold text-[#653AE4]">
+                                    {coaching.englishScore}/5
+                                  </span>
+                                ) : null}
+                              </div>
+                              {coaching.originalPhrase ? (
+                                <p className="mt-1 text-[11px] text-[#7A7299] line-through">
+                                  &ldquo;{coaching.originalPhrase}&rdquo;
+                                </p>
+                              ) : null}
+                              <p className="mt-0.5 font-semibold text-[#1E1740]">
+                                {coaching.betterExpression || msg.gentleCorrection}
+                              </p>
+                              {coaching.whyItHelps ? (
+                                <p className="mt-1 text-[11px] text-[#5C567A]">
+                                  {coaching.whyItHelps}
+                                </p>
+                              ) : null}
+                            </div>
+                          ) : null}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="ml-0 mt-2 w-full max-w-full rounded-2xl border border-[#DDD4F6] bg-[#FAF9FF] px-3.5 py-2.5 text-xs leading-relaxed text-[#432C9E] sm:ml-10 sm:w-auto sm:max-w-[85%]">
+                        {msg.gentleCorrection ? (
+                          <p className="font-semibold">{msg.gentleCorrection}</p>
+                        ) : null}
+                        {msg.explanationNote ? (
+                          <p className="mt-1 flex items-start gap-1.5 text-[#5C567A]">
+                            <span>{msg.explanationNote}</span>
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })()
                 ) : null}
               </div>
             );
@@ -1076,11 +1299,10 @@ export function ConversationWorkspace({
                       type="button"
                       onClick={() => handleSaveVocab(item)}
                       disabled={isSaved}
-                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold ${
-                        isSaved
-                          ? "bg-[#EFEBF9] text-[#6B4CE6]"
-                          : "border border-[#DCD4F4] bg-white text-[#1E1740] hover:bg-[#EFEBF9]"
-                      }`}
+                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold ${isSaved
+                        ? "bg-[#EFEBF9] text-[#6B4CE6]"
+                        : "border border-[#DCD4F4] bg-white text-[#1E1740] hover:bg-[#EFEBF9]"
+                        }`}
                     >
                       {isSaved ? (
                         <>
@@ -1101,8 +1323,84 @@ export function ConversationWorkspace({
           </div>
         ) : null}
 
-        {/* Suggested starters */}
-        {!isCompleted && messages.length <= 2 && suggestedStarters.length > 0 ? (
+        {/* Interview Field Personalization Quick Picks (Interview scenario only) */}
+        {isInterview && !isCompleted && userTurnCount === 0 ? (
+          <div className="mt-5 space-y-3 border-t border-[#EFEBF9] pt-4">
+            <div>
+              <p className="text-xs font-bold text-[#432C9E]">
+                Choose a field to practice (or just speak / type your role):
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {INTERVIEW_FIELDS.map((field) => {
+                  const active = selectedFieldId === field.id;
+                  return (
+                    <button
+                      key={field.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedFieldId(field.id);
+                        const expLabel = INTERVIEW_EXPERIENCE_LEVELS.find(
+                          (e) => e.id === selectedExperienceId
+                        )?.label;
+                        const text =
+                          field.id === "other"
+                            ? field.starterReply
+                            : expLabel
+                            ? `I would like to practice a ${field.label} interview. My experience level is ${expLabel}.`
+                            : field.starterReply;
+                        setDraft(text);
+                        setLastInputModality("text");
+                      }}
+                      className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        active
+                          ? "border-[#653AE4] bg-[#653AE4] text-white"
+                          : "border-[#DCD4F4] bg-white text-[#432C9E] hover:bg-[#EFEBF9]"
+                      }`}
+                    >
+                      {field.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-[11px] font-semibold text-[#5C567A]">
+                Experience level (optional):
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {INTERVIEW_EXPERIENCE_LEVELS.map((exp) => {
+                  const active = selectedExperienceId === exp.id;
+                  return (
+                    <button
+                      key={exp.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedExperienceId(exp.id);
+                        const field = INTERVIEW_FIELDS.find(
+                          (f) => f.id === selectedFieldId
+                        );
+                        if (field && field.id !== "other") {
+                          setDraft(
+                            `I would like to practice a ${field.label} interview. My experience level is ${exp.label}.`
+                          );
+                          setLastInputModality("text");
+                        }
+                      }}
+                      className={`cursor-pointer rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+                        active
+                          ? "border-[#653AE4] bg-[#EFEBF9] text-[#432C9E]"
+                          : "border-[#E6E0F8] bg-[#FAF9FF] text-[#5C567A] hover:bg-[#EFEBF9]"
+                      }`}
+                    >
+                      {exp.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        ) : !isCompleted && messages.length <= 2 && suggestedStarters.length > 0 ? (
           <div className="mt-5 border-t border-[#EFEBF9] pt-4">
             <p className="text-xs font-medium text-[#5C567A]">
               Suggested starters:
@@ -1160,7 +1458,7 @@ export function ConversationWorkspace({
                 </span>
                 <button
                   type="button"
-                  onClick={stopListening}
+                  onClick={() => stopListening()}
                   className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white px-3 py-1 font-bold text-[#653AE4]"
                 >
                   <Square className="h-3 w-3 fill-current" aria-hidden="true" />
@@ -1172,25 +1470,24 @@ export function ConversationWorkspace({
             <div className="flex items-end gap-2 rounded-[26px] border border-[#DDD4F6] bg-[#FAF9FF] p-2">
               <button
                 type="button"
-                onClick={isListening ? stopListening : startListening}
+                onClick={() => (isListening ? stopListening() : startListening())}
                 disabled={sending || micPermission === "denied"}
                 title={
                   !sttSupported
                     ? "Speech recognition unavailable in this browser — type below"
                     : micPermission === "denied"
-                    ? "Microphone permission denied in browser settings"
-                    : isListening
-                    ? "Stop speaking"
-                    : "Start speaking"
+                      ? "Microphone permission denied in browser settings"
+                      : isListening
+                        ? "Stop speaking"
+                        : "Start speaking"
                 }
                 aria-label={isListening ? "Stop speaking" : "Start speaking"}
-                className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all disabled:cursor-not-allowed disabled:opacity-45 ${
-                  isListening
-                    ? "bg-[#D94A4A] text-white shadow-sm"
-                    : sttSupported
+                className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full transition-all disabled:cursor-not-allowed disabled:opacity-45 ${isListening
+                  ? "bg-[#D94A4A] text-white shadow-sm"
+                  : sttSupported
                     ? "bg-[#EFEBF9] text-[#653AE4] hover:bg-[#E2D9FA]"
                     : "bg-[#EFEBF9] text-[#8E87AB]"
-                }`}
+                  }`}
               >
                 {isListening ? (
                   <Square className="h-4 w-4 fill-current" aria-hidden="true" />
@@ -1349,8 +1646,8 @@ export function ConversationWorkspace({
                   {voiceTurnsUsed
                     ? "You practised spoken turns via speech recognition. Replay any tutor message with the Listen button and shadow the rhythm at your own pace."
                     : sttSupported
-                    ? "This session used text input, so acoustic pronunciation wasn't measured. Tap the microphone in your next session to practise speaking aloud."
-                    : "Acoustic pronunciation scoring isn't supported in this browser; use the Listen buttons on tutor replies to shadow natural rhythm."}
+                      ? "This session used text input, so acoustic pronunciation wasn't measured. Tap the microphone in your next session to practise speaking aloud."
+                      : "Acoustic pronunciation scoring isn't supported in this browser; use the Listen buttons on tutor replies to shadow natural rhythm."}
                 </p>
               </div>
             </div>
@@ -1378,6 +1675,99 @@ export function ConversationWorkspace({
               </div>
             </div>
           </div>
+
+          {isInterview && interviewAssessment ? (
+            <div className="mt-5 space-y-4 rounded-2xl border border-[#D8CCF9] bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-extrabold text-[#1E1740]">
+                  Personalized Mock Interview Assessment
+                </h3>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="rounded-full bg-[#EFEBF9] px-2.5 py-0.5 text-[11px] font-bold text-[#432C9E]">
+                    {interviewAssessment.fieldDetected}
+                  </span>
+                  <span className="rounded-full bg-[#FAF9FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#5C567A] border border-[#E6E0F8]">
+                    {interviewAssessment.experienceDetected}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 text-xs">
+                {[
+                  { label: "Technical Knowledge", text: interviewAssessment.technicalKnowledge },
+                  { label: "English Grammar", text: interviewAssessment.englishGrammar },
+                  { label: "Professional Vocabulary", text: interviewAssessment.professionalVocabulary },
+                  { label: "Communication Clarity", text: interviewAssessment.communicationClarity },
+                  { label: "Answer Structure", text: interviewAssessment.answerStructure },
+                ]
+                  .filter((item) => Boolean(item.text))
+                  .map((item) => (
+                    <div
+                      key={item.label}
+                      className="rounded-xl border border-[#EFEBF9] bg-[#FAF9FF] p-3"
+                    >
+                      <p className="font-bold text-[#432C9E]">{item.label}</p>
+                      <p className="mt-1 leading-relaxed text-[#453E63]">
+                        {item.text}
+                      </p>
+                    </div>
+                  ))}
+              </div>
+
+              {interviewAssessment.topicsToStudy.length > 0 ? (
+                <div>
+                  <p className="text-xs font-bold text-[#1E1740]">
+                    Technical topics to study next
+                  </p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {interviewAssessment.topicsToStudy.map((topic) => (
+                      <span
+                        key={topic}
+                        className="rounded-full border border-[#DCD4F4] bg-[#F6F4FF] px-3 py-1 text-[11px] font-semibold text-[#432C9E]"
+                      >
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {interviewAssessment.weakAnswerRewrites.length > 0 ? (
+                <div className="space-y-2.5">
+                  <p className="text-xs font-bold text-[#1E1740]">
+                    Improved examples of your answers
+                  </p>
+                  {interviewAssessment.weakAnswerRewrites.map((rw, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-[#E6E0F8] bg-[#FAF9FF] p-3.5 text-xs"
+                    >
+                      <p className="text-[#7A7299] line-through">
+                        &ldquo;{rw.originalAnswer}&rdquo;
+                      </p>
+                      <p className="mt-1 font-semibold text-[#1E1740]">
+                        &ldquo;{rw.improvedAnswer}&rdquo;
+                      </p>
+                      <p className="mt-1 text-[11px] text-[#5C567A]">
+                        {rw.whyItIsStronger}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              {interviewAssessment.practicalExercises.length > 0 ? (
+                <div className="rounded-xl bg-[#EFEBF9] p-3.5 text-xs text-[#432C9E]">
+                  <p className="font-bold">Practical exercises</p>
+                  <ul className="mt-1.5 space-y-1">
+                    {interviewAssessment.practicalExercises.map((ex, idx) => (
+                      <li key={idx}>• {ex}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           {assessment.newVocabulary.length > 0 ? (
             <div className="mt-5 rounded-2xl border border-[#E6E0F8] bg-white p-5">
@@ -1457,11 +1847,10 @@ export function ConversationWorkspace({
                     type="button"
                     disabled={savingConfidence}
                     onClick={() => void handleSaveConfidence(score)}
-                    className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border text-xs font-bold transition-colors ${
-                      confidenceScore === score
-                        ? "border-[#653AE4] bg-[#653AE4] text-white"
-                        : "border-[#E6E0F8] bg-[#FAF9FF] text-[#1E1740] hover:bg-[#EFEBF9]"
-                    }`}
+                    className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border text-xs font-bold transition-colors ${confidenceScore === score
+                      ? "border-[#653AE4] bg-[#653AE4] text-white"
+                      : "border-[#E6E0F8] bg-[#FAF9FF] text-[#1E1740] hover:bg-[#EFEBF9]"
+                      }`}
                   >
                     {score}
                   </button>

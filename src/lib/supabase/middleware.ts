@@ -11,8 +11,6 @@ const PROTECTED_PREFIXES = [
   "/settings",
 ];
 
-const AUTH_ROUTES = ["/auth/sign-in", "/auth/sign-up"];
-
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({
     request,
@@ -57,20 +55,12 @@ export async function updateSession(request: NextRequest) {
   const isProtected = PROTECTED_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix)
   );
-  const isAuthPage = AUTH_ROUTES.some((route) => pathname.startsWith(route));
 
   if (isProtected && !user) {
     const signInUrl = request.nextUrl.clone();
     signInUrl.pathname = "/auth/sign-in";
     signInUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(signInUrl);
-  }
-
-  if (isAuthPage && user) {
-    const dashboardUrl = request.nextUrl.clone();
-    dashboardUrl.pathname = "/dashboard";
-    dashboardUrl.search = "";
-    return NextResponse.redirect(dashboardUrl);
   }
 
   return response;

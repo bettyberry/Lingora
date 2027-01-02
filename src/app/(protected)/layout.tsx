@@ -1,9 +1,12 @@
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
-import { getProfileAndPreferences } from "@/lib/data/queries";
+import { canAccessAdmin } from "@/lib/auth/admin";
+import { getProfileAndPreferences, resolveUserDisplayName } from "@/lib/data/queries";
 import { getPreviewProfileAndPreferences } from "@/lib/data/preview-data";
 import { getAiProviderConfig, isSupabaseConfigured } from "@/lib/env";
 import { getAuthenticatedContext } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
 
 export default async function ProtectedLayout({
   children,
@@ -15,8 +18,12 @@ export default async function ProtectedLayout({
   if (!isSupabaseConfigured()) {
     const { profile } = getPreviewProfileAndPreferences();
     return (
-      <AppShell preferredName={profile.preferredName} aiProviderLabel={aiConfig.label}>
-        
+      <AppShell
+        preferredName={profile.preferredName}
+        accountEmail="alex.preview@lingora.local"
+        aiProviderLabel={aiConfig.label}
+        isAdmin
+      >
         {children}
       </AppShell>
     );
@@ -28,9 +35,19 @@ export default async function ProtectedLayout({
   }
 
   const { profile } = await getProfileAndPreferences(auth.supabase, auth.user.id);
+  const displayName = resolveUserDisplayName({
+    profileName: profile?.preferredName,
+    metadataName: auth.user.user_metadata?.preferred_name,
+    email: auth.user.email,
+  });
 
   return (
-    <AppShell preferredName={profile?.preferredName} aiProviderLabel={aiConfig.label}>
+    <AppShell
+      preferredName={displayName}
+      accountEmail={auth.user.email ?? ""}
+      aiProviderLabel={aiConfig.label}
+      isAdmin={canAccessAdmin(auth.user)}
+    >
       {children}
     </AppShell>
   );

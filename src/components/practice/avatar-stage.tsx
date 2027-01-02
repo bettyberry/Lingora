@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AudioLines,
   Camera,
   CameraOff,
   Mic,
@@ -10,12 +11,30 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import type { AvatarState } from "@/components/practice/vrm-avatar-canvas";
 import type { ConversationMode } from "@/types/domain";
+
+const VrmAvatarCanvas = dynamic(
+  () =>
+    import("@/components/practice/vrm-avatar-canvas").then(
+      (mod) => mod.VrmAvatarCanvas
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[230px] w-full items-center justify-center rounded-[24px] border-2 border-white bg-gradient-to-b from-[#EDE6FE] via-[#F5F1FF] to-[#DFD4FC] text-xs font-semibold text-[#5C567A] sm:h-[260px]">
+        Loading 3D avatar...
+      </div>
+    ),
+  }
+);
 
 interface AvatarStageProps {
   mode: ConversationMode;
+  partnerSlug?: string;
   partnerName: string;
   partnerGender: "girl" | "boy";
   partnerRole: string;
@@ -24,6 +43,7 @@ interface AvatarStageProps {
   isListening: boolean;
   isSpeaking: boolean;
   isThinking: boolean;
+  speechBoundaryTick?: number;
   interimTranscript: string;
   sttSupported: boolean;
   ttsSupported: boolean;
@@ -36,14 +56,15 @@ interface AvatarStageProps {
 
 export function AvatarStage({
   mode,
+  partnerSlug,
   partnerName,
-  partnerGender,
   partnerRole,
   avatarUrl,
   latestPartnerText,
   isListening,
   isSpeaking,
   isThinking,
+  speechBoundaryTick = 0,
   interimTranscript,
   sttSupported,
   ttsSupported,
@@ -60,9 +81,24 @@ export function AvatarStage({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
+  function attachStream(node: HTMLVideoElement | null, stream: MediaStream | null) {
+    if (!node) return;
+    if (node.srcObject !== stream) {
+      node.srcObject = stream;
+    }
+    if (stream) {
+      void node.play().catch(() => {
+        // Ignore autoplay rejection; user interaction already occurred
+      });
+    }
+  }
+
   function stopCameraStream() {
     if (streamRef.current) {
-      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current.getTracks().forEach((track) => {
+        track.onended = null;
+        track.stop();
+      });
       streamRef.current = null;
     }
     if (videoRef.current) {
@@ -90,26 +126,57 @@ export function AvatarStage({
 
     setCameraState("requesting");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user" },
-        audio: false,
-      });
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 360 } },
+          audio: false,
+        });
+      } catch (firstErr) {
+        const name = firstErr instanceof Error ? firstErr.name : "";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          throw firstErr;
+        }
+        // Fallback for desktop/USB webcams that reject facingMode constraints
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
+      }
+
+      const [videoTrack] = stream.getVideoTracks();
+      if (videoTrack) {
+        videoTrack.onended = () => {
+          streamRef.current = null;
+          setCameraState("off");
+        };
+      }
+
       streamRef.current = stream;
       setCameraState("on");
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
+      attachStream(videoRef.current, stream);
+    } catch (err) {
+      const name = err instanceof Error ? err.name : "";
+      if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+        setCameraState("unsupported");
+        setCameraMessage("No camera was detected on this device.");
+      } else if (name === "NotReadableError" || name === "TrackStartError") {
+        setCameraState("denied");
+        setCameraMessage(
+          "Your camera is currently in use by another app or tab. Close it and try again."
+        );
+      } else {
+        setCameraState("denied");
+        setCameraMessage(
+          "Camera permission was blocked. Allow camera access in your browser address bar, or continue with your AI avatar."
+        );
       }
-    } catch {
-      setCameraState("denied");
-      setCameraMessage(
-        "Camera permission was blocked or unavailable. You can still continue with your AI avatar."
-      );
     }
   }
 
   useEffect(() => {
-    if (cameraState === "on" && videoRef.current && streamRef.current) {
-      videoRef.current.srcObject = streamRef.current;
+    if (cameraState === "on" && streamRef.current) {
+      attachStream(videoRef.current, streamRef.current);
     }
   }, [cameraState]);
 
@@ -130,6 +197,24 @@ export function AvatarStage({
     return null;
   }
 
+  const avatarState: AvatarState = isSpeaking
+    ? "speaking"
+    : isThinking
+    ? "thinking"
+    : isListening
+    ? "listening"
+    : "idle";
+
+  const resolvedSlug =
+    partnerSlug ||
+    (partnerName.toLowerCase().includes("daniel")
+      ? "daniel-career-coach"
+      : partnerName.toLowerCase().includes("hana")
+      ? "hana-academic-mentor"
+      : partnerName.toLowerCase().includes("noah")
+      ? "noah-everyday-friend"
+      : "selam-warm-guide");
+
   const statusLabel = isSpeaking
     ? `${partnerName} is speaking...`
     : isThinking
@@ -139,7 +224,7 @@ export function AvatarStage({
     : "Ready to talk";
 
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-[#DDD2FA] bg-gradient-to-br from-[#F3ECFF] via-[#ECE2FD] to-[#E3D5FC] p-5 shadow-[0_14px_38px_rgba(107,76,230,0.12)] sm:p-6">
+    <div className="relative overflow-hidden rounded-[28px] border border-[#DDD2FA] bg-gradient-to-br from-[#F3ECFF] via-[#ECE2FD] to-[#E3D5FC] p-4 shadow-[0_14px_38px_rgba(107,76,230,0.12)] sm:p-6">
       {/* Top Call Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -152,7 +237,7 @@ export function AvatarStage({
             {mode === "video" ? "Video Conversation" : "Voice Conversation"}
           </span>
           <span className="hidden rounded-full bg-white/60 px-2.5 py-1 text-[11px] font-medium text-[#5C567A] sm:inline-flex">
-            {partnerGender === "girl" ? "Girl" : "Boy"} avatar · Browser-local audio/video
+            Browser-local audio/video
           </span>
         </div>
 
@@ -184,40 +269,51 @@ export function AvatarStage({
 
       {/* Main Call Stage */}
       <div className="relative mt-5 flex flex-col items-center text-center">
-        {/* Animated Avatar Ring */}
-        <div className="relative flex h-36 w-36 items-center justify-center sm:h-40 sm:w-40">
-          {isSpeaking ? (
-            <>
-              <span
-                className="absolute inset-0 animate-ping rounded-full bg-[#7C55F0]/25"
-                aria-hidden="true"
-              />
-              <span
-                className="absolute -inset-2 rounded-full border-2 border-[#7C55F0]/50"
-                aria-hidden="true"
-              />
-            </>
-          ) : isListening ? (
-            <span
-              className="absolute -inset-2 animate-pulse rounded-full border-2 border-[#653AE4]/60 bg-[#653AE4]/10"
-              aria-hidden="true"
-            />
-          ) : null}
-
-          <div
-            className={`relative h-32 w-32 overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_12px_30px_rgba(95,60,210,0.2)] transition-transform duration-300 sm:h-36 sm:w-36 ${
-              isSpeaking ? "scale-[1.03]" : ""
-            }`}
-          >
-            <Image
-              src={avatarUrl}
-              alt={`${partnerName} (${partnerGender} AI speaking partner)`}
-              fill
-              unoptimized
-              className="object-cover"
+        {mode === "video" ? (
+          <div className="w-full max-w-md">
+            <VrmAvatarCanvas
+              partnerSlug={resolvedSlug}
+              partnerName={partnerName}
+              avatarState={avatarState}
+              speechBoundaryTick={speechBoundaryTick}
             />
           </div>
-        </div>
+        ) : (
+          /* Voice Mode: Original 2D Animated Avatar Ring (unchanged) */
+          <div className="relative flex h-28 w-28 items-center justify-center sm:h-40 sm:w-40">
+            {isSpeaking ? (
+              <>
+                <span
+                  className="absolute inset-0 animate-ping rounded-full bg-[#7C55F0]/25"
+                  aria-hidden="true"
+                />
+                <span
+                  className="absolute -inset-2 rounded-full border-2 border-[#7C55F0]/50"
+                  aria-hidden="true"
+                />
+              </>
+            ) : isListening ? (
+              <span
+                className="absolute -inset-2 animate-pulse rounded-full border-2 border-[#653AE4]/60 bg-[#653AE4]/10"
+                aria-hidden="true"
+              />
+            ) : null}
+
+            <div
+              className={`relative h-24 w-24 overflow-hidden rounded-full border-4 border-white bg-white shadow-[0_12px_30px_rgba(95,60,210,0.2)] transition-transform duration-300 sm:h-36 sm:w-36 ${
+                isSpeaking ? "scale-[1.03]" : ""
+              }`}
+            >
+              <Image
+                src={avatarUrl}
+                alt={`${partnerName} AI speaking partner`}
+                fill
+                sizes="128px"
+                className="object-cover"
+              />
+            </div>
+          </div>
+        )}
 
         <h2 className="mt-3 text-lg font-extrabold text-[#1E1740]">
           {partnerName}
@@ -243,37 +339,60 @@ export function AvatarStage({
           </div>
         ) : null}
 
-        {/* Live Subtitle / Interim Transcript */}
-        <div className="mt-4 w-full max-w-xl rounded-2xl border border-white/80 bg-white/85 px-4 py-3 text-xs leading-relaxed text-[#1E1740] shadow-2xs sm:text-sm">
-          {isListening ? (
-            <p className="font-medium text-[#653AE4]">
-              {interimTranscript
-                ? `You: "${interimTranscript}"`
-                : "Speak clearly in English — your words will appear here..."}
-            </p>
-          ) : (
-            <p className="line-clamp-3">{latestPartnerText}</p>
-          )}
-        </div>
+        {/* Live Subtitle Bubble + Side-by-Side Turn on Camera Box (never overlaps text) */}
+        <div
+          className={`mt-4 flex w-full flex-col items-center gap-3 ${
+            mode === "video" ? "sm:flex-row sm:items-stretch" : "max-w-xl"
+          }`}
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-white/85 bg-white/90 px-4 py-3 text-left text-xs leading-relaxed text-[#1E1740] shadow-2xs sm:px-5 sm:text-sm">
+            <AudioLines
+              className="h-4 w-4 shrink-0 text-[#653AE4]"
+              aria-hidden="true"
+            />
+            {isListening ? (
+              <p className="font-medium text-[#653AE4]">
+                {interimTranscript
+                  ? `You: "${interimTranscript}"`
+                  : "Speak clearly in English. Your words will appear here..."}
+              </p>
+            ) : (
+              <p className="min-w-0 break-words">{latestPartnerText}</p>
+            )}
+          </div>
 
-        {/* Self-View Camera PiP in Video Mode */}
-        {mode === "video" ? (
-          <div className="mt-4 flex w-full items-center justify-center sm:mt-0 sm:justify-end">
-            <div className="relative flex h-24 w-36 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-[#23194D] text-white shadow-md sm:absolute sm:bottom-0 sm:right-0">
+          {mode === "video" ? (
+            <div className="relative flex aspect-video w-[184px] shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-[#23194D] text-white shadow-md sm:w-[200px]">
               {cameraState === "on" ? (
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="h-full w-full -scale-x-100 object-cover"
-                />
+                <>
+                  <video
+                    ref={(node) => {
+                      videoRef.current = node;
+                      attachStream(node, streamRef.current);
+                    }}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="h-full w-full -scale-x-100 object-cover"
+                  />
+                  <span className="absolute bottom-1.5 left-1.5 rounded-full bg-[#1E1740]/75 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                    You
+                  </span>
+                  <button
+                    type="button"
+                    onClick={toggleCamera}
+                    aria-label="Turn off camera"
+                    className="absolute right-1.5 top-1.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-[#1E1740]/75 text-white hover:bg-[#1E1740]"
+                  >
+                    <CameraOff className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </>
               ) : (
                 <button
                   type="button"
                   onClick={toggleCamera}
                   disabled={cameraState === "requesting"}
-                  className="flex cursor-pointer flex-col items-center gap-1 px-2 text-center text-[11px] font-semibold text-[#EAE4FE] hover:text-white"
+                  className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-1.5 px-3 py-3 text-center text-[11px] font-semibold text-[#EAE4FE] transition-colors hover:bg-white/5 hover:text-white disabled:cursor-wait"
                 >
                   <Camera className="h-5 w-5" aria-hidden="true" />
                   <span>
@@ -284,8 +403,8 @@ export function AvatarStage({
                 </button>
               )}
             </div>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </div>
 
       {cameraMessage ? (
@@ -349,17 +468,17 @@ export function AvatarStage({
             type="button"
             onClick={toggleCamera}
             disabled={cameraState === "requesting"}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white bg-white px-4 py-2.5 text-xs font-semibold text-[#1E1740] shadow-2xs hover:bg-[#FAF9FF]"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white bg-white px-4 py-2.5 text-xs font-semibold text-[#1E1740] shadow-2xs hover:bg-[#FAF9FF] disabled:opacity-60"
           >
             {cameraState === "on" ? (
               <>
                 <CameraOff className="h-4 w-4 text-[#653AE4]" aria-hidden="true" />
-                Camera off
+                Turn camera off
               </>
             ) : (
               <>
                 <Camera className="h-4 w-4 text-[#653AE4]" aria-hidden="true" />
-                Camera on
+                {cameraState === "requesting" ? "Starting camera..." : "Turn camera on"}
               </>
             )}
           </button>

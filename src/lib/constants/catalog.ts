@@ -12,96 +12,96 @@ export const PROFICIENCY_LEVELS: ReadonlyArray<{
   label: string;
   supportiveHint: string;
 }> = [
-  {
-    value: "beginner",
-    label: "Beginner",
-    supportiveHint: "It's okay if you're just starting. We'll use short, clear phrases.",
-  },
-  {
-    value: "elementary",
-    label: "Elementary",
-    supportiveHint: "You know basic words and want to connect them into everyday sentences.",
-  },
-  {
-    value: "intermediate",
-    label: "Intermediate",
-    supportiveHint: "You can share ideas, and you want smoother fluency and confidence.",
-  },
-  {
-    value: "upper_intermediate",
-    label: "Upper Intermediate",
-    supportiveHint: "You communicate well and want sharper phrasing for work or study.",
-  },
-  {
-    value: "advanced",
-    label: "Advanced",
-    supportiveHint: "You want natural nuance, professional tone, and effortless flow.",
-  },
-];
+    {
+      value: "beginner",
+      label: "Beginner",
+      supportiveHint: "It's okay if you're just starting. We'll use short, clear phrases.",
+    },
+    {
+      value: "elementary",
+      label: "Elementary",
+      supportiveHint: "You know basic words and want to connect them into everyday sentences.",
+    },
+    {
+      value: "intermediate",
+      label: "Intermediate",
+      supportiveHint: "You can share ideas, and you want smoother fluency and confidence.",
+    },
+    {
+      value: "upper_intermediate",
+      label: "Upper Intermediate",
+      supportiveHint: "You communicate well and want sharper phrasing for work or study.",
+    },
+    {
+      value: "advanced",
+      label: "Advanced",
+      supportiveHint: "You want natural nuance, professional tone, and effortless flow.",
+    },
+  ];
 
 export const LEARNING_GOALS: ReadonlyArray<{
   value: LearningGoal;
   label: string;
   description: string;
 }> = [
-  {
-    value: "job_interviews",
-    label: "Job interviews",
-    description: "Answer questions calmly and describe your experience clearly.",
-  },
-  {
-    value: "university_academic",
-    label: "University & academic discussions",
-    description: "Share ideas in seminars, presentations, and group projects.",
-  },
-  {
-    value: "scholarships",
-    label: "Scholarships & international opportunities",
-    description: "Explain your story, goals, and motivation with confidence.",
-  },
-  {
-    value: "remote_work",
-    label: "Remote employment",
-    description: "Communicate smoothly with global teams across calls and stand-ups.",
-  },
-  {
-    value: "professional_meetings",
-    label: "Professional meetings",
-    description: "Ask questions, agree politely, and present updates clearly.",
-  },
-  {
-    value: "everyday_communication",
-    label: "Everyday communication",
-    description: "Feel relaxed chatting about daily life, interests, and plans.",
-  },
-  {
-    value: "international_travel",
-    label: "International travel",
-    description: "Navigate airports, directions, cafés, and new cities comfortably.",
-  },
-];
+    {
+      value: "job_interviews",
+      label: "Job interviews",
+      description: "Answer questions calmly and describe your experience clearly.",
+    },
+    {
+      value: "university_academic",
+      label: "University & academic discussions",
+      description: "Share ideas in seminars, presentations, and group projects.",
+    },
+    {
+      value: "scholarships",
+      label: "Scholarships & international opportunities",
+      description: "Explain your story, goals, and motivation with confidence.",
+    },
+    {
+      value: "remote_work",
+      label: "Remote employment",
+      description: "Communicate smoothly with global teams across calls and stand-ups.",
+    },
+    {
+      value: "professional_meetings",
+      label: "Professional meetings",
+      description: "Ask questions, agree politely, and present updates clearly.",
+    },
+    {
+      value: "everyday_communication",
+      label: "Everyday communication",
+      description: "Feel relaxed chatting about daily life, interests, and plans.",
+    },
+    {
+      value: "international_travel",
+      label: "International travel",
+      description: "Navigate airports, directions, cafés, and new cities comfortably.",
+    },
+  ];
 
 export const LEARNING_STYLES: ReadonlyArray<{
   value: LearningStyle;
   label: string;
   description: string;
 }> = [
-  {
-    value: "gentle_conversation",
-    label: "Gentle conversation",
-    description: "Keep the conversation flowing first; share small corrections only when helpful.",
-  },
-  {
-    value: "structured_practice",
-    label: "Guided & structured",
-    description: "Include helpful alternative phrases and brief grammar notes as we chat.",
-  },
-  {
-    value: "goal_focused",
-    label: "Scenario & goal focused",
-    description: "Stay close to realistic roleplays like interviews or academic discussions.",
-  },
-];
+    {
+      value: "gentle_conversation",
+      label: "Gentle conversation",
+      description: "Keep the conversation flowing first; share small corrections only when helpful.",
+    },
+    {
+      value: "structured_practice",
+      label: "Guided & structured",
+      description: "Include helpful alternative phrases and brief grammar notes as we chat.",
+    },
+    {
+      value: "goal_focused",
+      label: "Scenario & goal focused",
+      description: "Stay close to realistic roleplays like interviews or academic discussions.",
+    },
+  ];
 
 export const SUPPORTED_LANGUAGES: ReadonlyArray<LanguageOption> = [
   {
@@ -202,9 +202,9 @@ export const INTERFACE_LANGUAGES: ReadonlyArray<{
   nativeName: string;
   isEnabled: boolean;
 }> = [
-  { code: "en", name: "English", nativeName: "English", isEnabled: true },
-  { code: "am", name: "Amharic", nativeName: "አማርኛ", isEnabled: false },
-];
+    { code: "en", name: "English", nativeName: "English", isEnabled: true },
+    { code: "am", name: "Amharic", nativeName: "አማርኛ", isEnabled: false },
+  ];
 
 export const DEFAULT_PERSONAS: ReadonlyArray<AiPersona> = [
   {
@@ -212,7 +212,7 @@ export const DEFAULT_PERSONAS: ReadonlyArray<AiPersona> = [
     slug: "selam-warm-guide",
     name: "Selam",
     gender: "girl",
-    avatarUrl: "/images/avatars/selam.svg",
+    avatarUrl: "/images/avatars/selam.jpg",
     roleTitle: "Patient Conversation Partner",
     tone: "Warm, calm, encouraging",
     bio: "Selam helps you feel comfortable speaking naturally at your own pace without worrying about mistakes.",
@@ -224,7 +224,7 @@ export const DEFAULT_PERSONAS: ReadonlyArray<AiPersona> = [
     slug: "daniel-career-coach",
     name: "Daniel",
     gender: "boy",
-    avatarUrl: "/images/avatars/daniel.svg",
+    avatarUrl: "/images/avatars/daniel.jpg",
     roleTitle: "Interview & Workplace Partner",
     tone: "Supportive, clear, professional",
     bio: "Daniel practises job interviews, remote team calls, and professional introductions with calm, practical guidance.",
@@ -236,7 +236,7 @@ export const DEFAULT_PERSONAS: ReadonlyArray<AiPersona> = [
     slug: "hana-academic-mentor",
     name: "Hana",
     gender: "girl",
-    avatarUrl: "/images/avatars/hana.svg",
+    avatarUrl: "/images/avatars/hana.jpg",
     roleTitle: "University & Scholarship Mentor",
     tone: "Thoughtful, curious, encouraging",
     bio: "Hana helps learners prepare for university discussions, seminar questions, and international scholarship interviews.",
@@ -248,7 +248,7 @@ export const DEFAULT_PERSONAS: ReadonlyArray<AiPersona> = [
     slug: "noah-everyday-friend",
     name: "Noah",
     gender: "boy",
-    avatarUrl: "/images/avatars/noah.svg",
+    avatarUrl: "/images/avatars/noah.jpg",
     roleTitle: "Everyday & Travel Speaking Partner",
     tone: "Friendly, relaxed, conversational",
     bio: "Noah practises everyday chats, ordering food, travel situations, and casual storytelling so English feels natural.",
@@ -270,7 +270,7 @@ export const DEFAULT_SCENARIOS: ReadonlyArray<Scenario> = [
     personaId: "persona-selam",
     persona: DEFAULT_PERSONAS[0],
     openingPrompt:
-      "Hello! Welcome—I am glad we are talking today. Take your time. Could you tell me your name and a little bit about what you enjoy doing?",
+      "Hello! Welcome I am glad we are talking today. Take your time. Could you tell me your name and a little bit about what you enjoy doing?",
     suggestedStarters: [
       "Hi! My name is Dawit, and I live in Addis Ababa.",
       "Hello, nice to meet you. I am studying computer science.",
@@ -319,26 +319,26 @@ export const DEFAULT_SCENARIOS: ReadonlyArray<Scenario> = [
     slug: "job-interview-practice",
     title: "Job Interview Practice",
     description:
-      "Build calm confidence answering common interview questions about your strengths and experience.",
+      "Adaptive AI mock interview combining role-specific technical questions with professional English coaching.",
     category: "career",
     targetLanguageCode: "en",
     recommendedLevel: "intermediate",
     personaId: "persona-daniel",
     persona: DEFAULT_PERSONAS[1],
     openingPrompt:
-      "Thank you for joining me today. There is no rush here—this is a safe space to practise. To start, could you tell me a bit about yourself and the kind of work you are looking for?",
+      "Welcome to your mock interview! Take your time and treat this like a real conversation. What professional field would you like to practice today, such as Full-Stack Developer, Frontend, Backend, Software Engineer, UI/UX Designer, Data Scientist, or another role, and what is your experience level?",
     suggestedStarters: [
-      "Thank you for having me. I have two years of experience in customer support.",
-      "I recently graduated and I am excited to grow in a remote team.",
-      "Can you help me practise explaining why I want this role?",
+      "I would like to practice a Full-Stack Developer interview. I am a junior developer.",
+      "Let's do a Frontend Developer mock interview at a mid-level.",
+      "I am preparing for a Data Scientist interview as an entry-level candidate.",
     ],
     learningObjectives: [
-      "Summarize your background and key strengths in clear past/present tense",
-      "Explain how you solved a teamwork challenge with concrete examples",
-      "Stay composed and ask thoughtful closing questions",
+      "Answer adaptive technical questions tailored to your field and experience",
+      "Receive real-time feedback on both technical accuracy and professional English",
+      "Get a comprehensive post-interview assessment with improved sample answers",
     ],
     contextInstructions:
-      "Act as a kind interviewer. Ask one clear question at a time and gently offer stronger phrasing only when helpful.",
+      "Act as a realistic senior interviewer and professional English communication coach. Ask what field and experience level the learner wants first, then adapt technical depth and follow-ups dynamically one question at a time.",
     estimatedMinutes: 12,
     sortOrder: 3,
   },

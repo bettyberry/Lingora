@@ -58,8 +58,9 @@ export async function POST(request: Request) {
       DEFAULT_SCENARIOS[0]!;
 
     if (parsed.data.action === "reply") {
+      const { personaSlug } = parsed.data;
       const persona =
-        DEFAULT_PERSONAS.find((p) => p.slug === parsed.data.personaSlug) ??
+        DEFAULT_PERSONAS.find((p) => p.slug === personaSlug) ??
         scenario.persona ??
         DEFAULT_PERSONAS[0]!;
 
@@ -70,6 +71,7 @@ export async function POST(request: Request) {
         proficiencyLevel: parsed.data.difficultyLevel,
         learningGoals: ["everyday_communication"],
         learningStyle: "gentle_conversation",
+        scenarioSlug: scenario.slug,
         scenarioTitle: scenario.title,
         scenarioInstructions: scenario.contextInstructions,
         personaName: persona.name,
@@ -98,6 +100,7 @@ export async function POST(request: Request) {
           createdAt: now,
         },
         suggestedVocab: aiReply.suggestedFollowUpVocab,
+        interviewCoaching: aiReply.interviewCoaching ?? null,
       });
     }
 
@@ -106,6 +109,7 @@ export async function POST(request: Request) {
       targetLanguageCode: "en",
       explanationLanguageCode: parsed.data.explanationLanguageCode,
       proficiencyLevel: parsed.data.difficultyLevel,
+      scenarioSlug: scenario.slug,
       scenarioTitle: scenario.title,
       history: parsed.data.history,
     });
@@ -125,6 +129,7 @@ export async function POST(request: Request) {
         estimatedLevelSnapshot: feedback.estimatedLevelSnapshot,
         createdAt: new Date().toISOString(),
       },
+      interviewAssessment: feedback.interviewAssessment ?? null,
     });
   } catch {
     return NextResponse.json(

@@ -20,6 +20,7 @@ import {
   PROFICIENCY_LEVELS,
   SUPPORTED_LANGUAGES,
 } from "@/lib/constants/catalog";
+import { privacySettingsSchema } from "@/lib/validation/schemas";
 import type { LearningGoal, LearningStyle, ProficiencyLevel } from "@/types/domain";
 
 interface PrivacySettingsFormProps {
@@ -35,6 +36,11 @@ interface PrivacySettingsFormProps {
   aiModel: string;
   isExternalCloudAi: boolean;
   previewMode?: boolean;
+  onSaved?: (updated: {
+    preferredName: string;
+    proficiencyLevel: ProficiencyLevel;
+    explanationLanguageCode: "am" | "en";
+  }) => void;
 }
 
 export function PrivacySettingsForm({
@@ -50,6 +56,7 @@ export function PrivacySettingsForm({
   aiModel,
   isExternalCloudAi,
   previewMode = false,
+  onSaved,
 }: PrivacySettingsFormProps) {
   const router = useRouter();
   const [preferredName, setPreferredName] = useState(initialName);
@@ -95,8 +102,28 @@ export function PrivacySettingsForm({
     setSavedBanner(false);
     setError(null);
 
+    const parsed = privacySettingsSchema.safeParse({
+      preferredName: preferredName.trim() || undefined,
+      transcriptRetentionDays: retentionDays,
+      explanationLanguageCode,
+      proficiencyLevel,
+      learningStyle,
+      learningGoals,
+    });
+
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Please review your settings.");
+      return;
+    }
+
     if (previewMode) {
       setSavedBanner(true);
+      onSaved?.({
+        preferredName: parsed.data.preferredName ?? preferredName,
+        proficiencyLevel: parsed.data.proficiencyLevel ?? proficiencyLevel,
+        explanationLanguageCode:
+          parsed.data.explanationLanguageCode ?? explanationLanguageCode,
+      });
       return;
     }
 
@@ -105,14 +132,7 @@ export function PrivacySettingsForm({
       const response = await fetch("/api/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          preferredName,
-          transcriptRetentionDays: retentionDays,
-          explanationLanguageCode,
-          proficiencyLevel,
-          learningStyle,
-          learningGoals,
-        }),
+        body: JSON.stringify(parsed.data),
       });
 
       const data = (await response.json()) as { error?: string };
@@ -122,6 +142,12 @@ export function PrivacySettingsForm({
       }
 
       setSavedBanner(true);
+      onSaved?.({
+        preferredName: parsed.data.preferredName ?? preferredName,
+        proficiencyLevel: parsed.data.proficiencyLevel ?? proficiencyLevel,
+        explanationLanguageCode:
+          parsed.data.explanationLanguageCode ?? explanationLanguageCode,
+      });
       router.refresh();
     } catch {
       setError("Network error updating settings.");

@@ -8,6 +8,9 @@ import {
 } from "@/lib/constants/catalog";
 import { checkRateLimit, resetRateLimitsForTest } from "@/lib/security/rate-limit";
 import {
+  confidenceCheckInSchema,
+  favoriteScenariosSchema,
+  localProfilePrefsSchema,
   onboardingSchema,
   privacySettingsSchema,
   saveVocabularySchema,
@@ -66,6 +69,32 @@ describe("Lingora validation schemas", () => {
     expect(
       privacySettingsSchema.safeParse({ transcriptRetentionDays: 999 }).success
     ).toBe(false);
+  });
+
+  it("validates confidence check-ins, local profile preferences, and favorite scenarios", () => {
+    expect(confidenceCheckInSchema.safeParse({ score: 4, note: "Felt calm" }).success).toBe(true);
+    expect(confidenceCheckInSchema.safeParse({ score: 6 }).success).toBe(false);
+
+    expect(
+      localProfilePrefsSchema.safeParse({
+        dailyGoalMinutes: 15,
+        notificationsEnabled: true,
+        soundEffectsEnabled: false,
+        voicePracticeEnabled: true,
+        avatarDataUrl: "/images/avatars/profile-default.jpg",
+      }).success
+    ).toBe(true);
+    expect(
+      localProfilePrefsSchema.safeParse({ dailyGoalMinutes: 999 }).success
+    ).toBe(false);
+    expect(
+      localProfilePrefsSchema.safeParse({ avatarDataUrl: "javascript:alert(1)" }).success
+    ).toBe(false);
+
+    expect(
+      favoriteScenariosSchema.safeParse(["ordering-food-restaurant", "job-interview-practice"]).success
+    ).toBe(true);
+    expect(favoriteScenariosSchema.safeParse(["", "valid"]).success).toBe(false);
   });
 });
 

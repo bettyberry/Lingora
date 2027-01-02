@@ -99,13 +99,13 @@ export default async function HistoryPage() {
   const chartPoints =
     dailySeries.length > 0
       ? dailySeries.map((item, idx) => {
-          const x =
-            dailySeries.length === 1
-              ? 160
-              : 24 + (idx / (dailySeries.length - 1)) * 272;
-          const y = 96 - (item.minutes / maxMinutes) * 72;
-          return { x, y, ...item };
-        })
+        const x =
+          dailySeries.length === 1
+            ? 160
+            : 24 + (idx / (dailySeries.length - 1)) * 272;
+        const y = 96 - (item.minutes / maxMinutes) * 72;
+        return { x, y, ...item };
+      })
       : [];
 
   const polylinePath = chartPoints.map((p) => `${p.x},${p.y}`).join(" ");

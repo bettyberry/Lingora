@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 import { DEFAULT_PERSONAS, DEFAULT_SCENARIOS } from "@/lib/constants/catalog";
 import type {
   AiPersona,
@@ -64,8 +65,8 @@ function mapPersona(row: Record<string, unknown>): AiPersona {
     avatarUrl:
       fallback?.avatarUrl ??
       (inferredGender === "boy"
-        ? "/images/avatars/daniel.svg"
-        : "/images/avatars/selam.svg"),
+        ? "/images/avatars/daniel.jpg"
+        : "/images/avatars/selam.jpg"),
     roleTitle: String(row.role_title ?? fallback?.roleTitle ?? ""),
     tone: String(row.tone ?? fallback?.tone ?? ""),
     bio: String(row.bio ?? fallback?.bio ?? ""),
@@ -155,24 +156,49 @@ function mapAssessment(row: Record<string, unknown>): Assessment {
   };
 }
 
-export async function getProfileAndPreferences(
-  supabase: SupabaseClient,
-  userId: string
-): Promise<{ profile: UserProfile | null; preferences: LearningPreferences | null }> {
-  const [{ data: profileData }, { data: prefData }] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
-    supabase
-      .from("learning_preferences")
-      .select("*")
-      .eq("user_id", userId)
-      .maybeSingle(),
-  ]);
+export function resolveUserDisplayName({
+  profileName,
+  metadataName,
+  email,
+  fallback = "friend",
+}: {
+  profileName?: string | null;
+  metadataName?: unknown;
+  email?: string | null;
+  fallback?: string;
+}): string {
+  const fromProfile = profileName?.trim();
+  if (fromProfile) return fromProfile;
 
-  return {
-    profile: profileData ? mapProfile(profileData) : null,
-    preferences: prefData ? mapPreferences(prefData) : null,
-  };
+  const fromMeta = typeof metadataName === "string" ? metadataName.trim() : "";
+  if (fromMeta) return fromMeta;
+
+  const fromEmail = email?.split("@")[0]?.trim();
+  if (fromEmail) return fromEmail;
+
+  return fallback;
 }
+
+export const getProfileAndPreferences = cache(
+  async (
+    supabase: SupabaseClient,
+    userId: string
+  ): Promise<{ profile: UserProfile | null; preferences: LearningPreferences | null }> => {
+    const [{ data: profileData }, { data: prefData }] = await Promise.all([
+      supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+      supabase
+        .from("learning_preferences")
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle(),
+    ]);
+
+    return {
+      profile: profileData ? mapProfile(profileData) : null,
+      preferences: prefData ? mapPreferences(prefData) : null,
+    };
+  }
+);
 
 export async function getScenariosCatalog(
   supabase: SupabaseClient,
@@ -219,7 +245,7 @@ export async function getRecentConversations(
     .from("conversations")
     .select("*, scenarios(*), ai_personas(*)")
     .eq("user_id", userId)
-    .order("created_at", { ascending: false })
+    .order("updated_at", { ascending: false })
     .limit(limit);
 
   if (error || !data) {
