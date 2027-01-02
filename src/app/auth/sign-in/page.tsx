@@ -37,14 +37,6 @@ function GoogleIcon() {
   );
 }
 
-function AppleIcon() {
-  return (
-    <svg className="h-[18px] w-[18px] fill-[#000000]" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43Zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45Z" />
-    </svg>
-  );
-}
-
 function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -52,7 +44,7 @@ function SignInForm() {
   const callbackError = searchParams.get("error");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [oauthLoading, setOauthLoading] = useState<"google" | "apple" | null>(null);
+  const [oauthLoading, setOauthLoading] = useState(false);
   const [serverError, setServerError] = useState<string | null>(
     callbackError === "auth_callback_failed"
       ? "That verification or reset link could not be completed. Please sign in or request a new link."
@@ -95,14 +87,14 @@ function SignInForm() {
     }
   }
 
-  async function handleOAuth(provider: "google" | "apple") {
+  async function handleGoogleOAuth() {
     setServerError(null);
-    setOauthLoading(provider);
+    setOauthLoading(true);
     try {
       const supabase = createBrowserSupabaseClient();
       const safeNext = nextPath.startsWith("/") ? nextPath : "/dashboard";
       const { error } = await supabase.auth.signInWithOAuth({
-        provider,
+        provider: "google",
         options: {
           redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(
             safeNext
@@ -119,7 +111,7 @@ function SignInForm() {
           : "OAuth sign-in requires Supabase configuration."
       );
     } finally {
-      setOauthLoading(null);
+      setOauthLoading(false);
     }
   }
 
@@ -249,25 +241,15 @@ function SignInForm() {
         <div className="h-px flex-1 bg-[#E9E2F8]" />
       </div>
 
-      <div className="space-y-2">
+      <div>
         <button
           type="button"
-          onClick={() => handleOAuth("google")}
-          disabled={oauthLoading !== null}
+          onClick={handleGoogleOAuth}
+          disabled={oauthLoading}
           className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#E3DAF7] bg-white py-2 text-[13.5px] font-semibold text-[#1D1542] shadow-[0_2px_6px_rgba(107,76,230,0.04)] transition-colors hover:bg-[#FAF8FF] disabled:opacity-60"
         >
           <GoogleIcon />
-          {oauthLoading === "google" ? "Connecting..." : "Continue with Google"}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleOAuth("apple")}
-          disabled={oauthLoading !== null}
-          className="flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-[#E3DAF7] bg-white py-2 text-[13.5px] font-semibold text-[#1D1542] shadow-[0_2px_6px_rgba(107,76,230,0.04)] transition-colors hover:bg-[#FAF8FF] disabled:opacity-60"
-        >
-          <AppleIcon />
-          {oauthLoading === "apple" ? "Connecting..." : "Continue with Apple"}
+          {oauthLoading ? "Connecting..." : "Continue with Google"}
         </button>
       </div>
 
